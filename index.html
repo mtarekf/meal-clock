@@ -48,12 +48,12 @@ input,select,textarea{font:16px Inter,sans-serif;color:var(--ink);background:var
 textarea{resize:vertical;min-height:64px}
 input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .fwrap{position:relative;grid-column:span 2}
-#fDrop{position:absolute;left:0;right:0;top:100%;z-index:30;margin-top:4px;max-height:300px;overflow:auto;background:var(--bg);border:1.5px solid var(--line);border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.2);padding:4px 0}
-#fDrop .fo{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:start;background:none;border:0;border-radius:0;box-shadow:none;margin:0;padding:10px 12px;min-height:44px;font:15px/1.3 Inter,sans-serif;color:var(--ink);cursor:pointer}
-#fDrop .fo span:last-child{color:var(--mute);white-space:nowrap}
-#fDrop .fo:hover,#fDrop .fo.on{background:var(--card)}
-#fDrop .grp{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);padding:8px 12px 2px}
-#fDrop .none{padding:10px 12px;color:var(--mute);font-size:14px}
+.drop{position:absolute;left:0;right:0;top:100%;z-index:30;margin-top:4px;max-height:300px;overflow:auto;background:var(--bg);border:1.5px solid var(--line);border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.2);padding:4px 0}
+.drop .fo{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:start;background:none;border:0;border-radius:0;box-shadow:none;margin:0;padding:10px 12px;min-height:44px;font:15px/1.3 Inter,sans-serif;color:var(--ink);cursor:pointer}
+.drop .fo span:last-child{color:var(--mute);white-space:nowrap}
+.drop .fo:hover,.drop .fo.on{background:var(--card)}
+.drop .grp{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);padding:8px 12px 2px}
+.drop .none{padding:10px 12px;color:var(--mute);font-size:14px}
 .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px}
 button{font:600 16px Inter,sans-serif;min-height:44px;padding:10px 18px;border-radius:999px;border:0;cursor:pointer;background:var(--ink);color:var(--bg)}
 button.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
@@ -152,7 +152,7 @@ label[hidden]{display:none}
   <form id="mealF" class="panel">
    <h2>Log a meal</h2>
    <div class="row">
-    <div class="fwrap"><label>Find a food<input id="fSearch" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="fDrop" placeholder="Tap to pick, or type: banana, rice…"></label><div id="fDrop" role="listbox" hidden></div></div>
+    <div class="fwrap"><label>Find a food<input id="fSearch" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="fDrop" placeholder="Tap to pick, or type: banana, rice…"></label><div id="fDrop" class="drop" role="listbox" hidden></div></div>
     <label>Portions<input id="fQty" type="number" inputmode="decimal" min="0" step="0.25" value="1"></label>
    </div>
    <div><button type="button" class="ghost" id="fAdd">Add food</button></div>
@@ -168,14 +168,18 @@ label[hidden]{display:none}
   </form>
   <form id="exF" class="panel">
    <h2>Log exercise</h2>
-   <label>Activity<select id="xAct"></select></label>
-   <label id="xNameL" hidden>Name<input id="xName" placeholder="e.g. Spin class"></label>
    <div class="row">
+    <div class="fwrap"><label>Find an activity<input id="aSearch" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="aDrop" placeholder="Tap to pick, or type: walk, run…"></label><div id="aDrop" class="drop" role="listbox" hidden></div></div>
     <label>Minutes<input id="xMin" type="number" inputmode="numeric" min="1" step="1"></label>
-    <label>Calories (blank = calculate)<input id="xKcal" type="number" inputmode="numeric" min="0" step="1"></label>
+   </div>
+   <div><button type="button" class="ghost" id="aAdd">Add activity</button></div>
+   <ul id="aItems" class="items"></ul>
+   <label><span id="xDescL">Description (optional)</span><input id="xDesc" placeholder="e.g. morning gym"></label>
+   <div class="row">
+    <label>Calories (blank = sum of activities)<input id="xKcal" type="number" inputmode="numeric" min="0" step="1"></label>
     <label>When (blank = now)<input id="xWhen" type="datetime-local"></label>
    </div>
-   <label class="check"><input type="checkbox" id="xSave"> Save as my activity (remembers calories per hour)</label>
+   <label class="check"><input type="checkbox" id="xSave"> Save as my activity (uses the description as its name; remembers calories per hour)</label>
    <button id="xBtn" type="submit">Log exercise</button>
    <p class="hint">Calculated as (MET − 1) × your weight × hours: only the calories burned on top of resting, since your resting burn is already in the clock. If you type your own number (say, from a watch), take off your resting burn for that time.</p>
    <p class="err" id="xErr"></p>
@@ -470,48 +474,58 @@ const ACTS=[
 // my foods: {id,name,portion,kcal}; my activities: {id,name,kph} (kcal per hour above resting)
 const foodLabel=f=>f[0]+' ('+f[1]+', '+Math.round(f[2])+' kcal)';
 const allFoods=()=>[...st.myFoods.map(f=>[f.name,f.portion||'1 serving',+f.kcal||0,true]),...FOODS];
-function fillLists(){
- const cur=$('xAct').value;
- $('xAct').innerHTML=(st.myActs.length?'<optgroup label="My activities">'+st.myActs.map(a=>'<option value="m:'+esc(a.id)+'">'+esc(a.name)+' ('+esc(n0(a.kph))+' kcal/h)</option>').join('')+'</optgroup>':'')+
-  '<optgroup label="Built in">'+ACTS.map((a,i)=>'<option value="'+i+'">'+esc(a[0])+'</option>').join('')+'</optgroup><option value="other">Other (type the calories)</option>';
- if([...$('xAct').options].some(o=>o.value===cur))$('xAct').value=cur;
- xActChange();
+const allActs=()=>[...st.myActs.map(a=>({name:a.name,kph:+a.kph||0,mine:true})),...ACTS.map(a=>({name:a[0],met:a[1]}))];
+const actRate=a=>a.mine?a.kph:(st.profile?.kg>0?(a.met-1)*st.profile.kg:null);
+function fillLists(){for(const d of drops)if(!$(d.drop).hidden)d.show()}
+function findIn(L,name,label,q){q=q.trim().toLowerCase();if(!q)return null;
+ return L.find(x=>label(x).toLowerCase()===q)||L.find(x=>name(x).toLowerCase()===q)||L.find(x=>name(x).toLowerCase().startsWith(q))||L.find(x=>name(x).toLowerCase().includes(q))}
+const findFood=q=>findIn(allFoods(),f=>f[0],foodLabel,q);
+const findAct=q=>findIn(allActs(),a=>a.name,a=>a.name,q);
+// one searchable, tappable dropdown under a text box
+const drops=[];
+function makeDrop(c){
+ const inp=$(c.inp), box=$(c.drop);let L=[];
+ const hide=()=>{box.hidden=true;inp.setAttribute('aria-expanded','false')};
+ const show=()=>{
+  const q=inp.value.trim().toLowerCase(), all=c.list();let m=all;
+  if(q&&!all.some(x=>c.label(x).toLowerCase()===q)){m=all.filter(x=>c.name(x).toLowerCase().includes(q));m=[...m.filter(x=>c.name(x).toLowerCase().startsWith(q)),...m.filter(x=>!c.name(x).toLowerCase().startsWith(q))]}
+  L=m;
+  const row=(x,i)=>'<button type="button" class="fo" role="option" data-n="'+i+'"><span>'+esc(c.name(x))+'</span><span>'+esc(c.right(x))+'</span></button>';
+  const ix=m.map((x,i)=>[x,i]), mine=ix.filter(p=>c.mine(p[0])), built=ix.filter(p=>!c.mine(p[0]));
+  box.innerHTML=m.length?(mine.length?'<div class="grp">'+c.mineTitle+'</div>'+mine.map(p=>row(...p)).join(''):'')+(built.length?(mine.length?'<div class="grp">Built in</div>':'')+built.map(p=>row(...p)).join(''):''):'<div class="none">No match. Type the calories below instead.</div>';
+  box.hidden=false;inp.setAttribute('aria-expanded','true');
+ };
+ inp.addEventListener('focus',show);inp.addEventListener('input',show);
+ inp.addEventListener('blur',()=>setTimeout(hide,150));
+ box.addEventListener('pointerdown',e=>{if(e.target.closest('.fo'))e.preventDefault()});
+ box.addEventListener('click',e=>{const b=e.target.closest('.fo');if(!b)return;const x=L[+b.dataset.n];if(!x)return;inp.value=c.label(x);hide();inp.blur()});
+ inp.addEventListener('keydown',e=>{if(e.key==='Escape'){hide();return}if(e.key==='Enter'){e.preventDefault();hide();$(c.add).click()}});
+ drops.push({drop:c.drop,show});
 }
-function xActChange(){const o=$('xAct').value==='other';$('xNameL').hidden=!o&&!$('xSave').checked}
-let picked=[];
-function findFood(q){q=q.trim().toLowerCase();if(!q)return null;const L=allFoods();
- return L.find(f=>foodLabel(f).toLowerCase()===q)||L.find(f=>f[0].toLowerCase()===q)||L.find(f=>f[0].toLowerCase().startsWith(q))||L.find(f=>f[0].toLowerCase().includes(q))}
-function drawPicked(){
- $('fItems').innerHTML=picked.map((p,i)=>'<li><span>'+esc(p.name)+'</span><b>'+esc(n0(p.kcal))+'</b><button type="button" class="small ghost" data-i="'+i+'">Remove</button></li>').join('');
- $('mKcal').placeholder=picked.length?n0(picked.reduce((a,p)=>a+p.kcal,0)):'';
+makeDrop({inp:'fSearch',drop:'fDrop',add:'fAdd',list:allFoods,name:f=>f[0],label:foodLabel,mine:f=>!!f[3],mineTitle:'My foods',right:f=>f[1]+' · '+n0(f[2])+' kcal'});
+makeDrop({inp:'aSearch',drop:'aDrop',add:'aAdd',list:allActs,name:a=>a.name,label:a=>a.name,mine:a=>!!a.mine,mineTitle:'My activities',right:a=>{const k=actRate(a);return k==null?'MET '+a.met:n0(k)+' kcal/h'}});
+function drawItems(list,box,kcalBox){
+ $(box).innerHTML=list.map((p,i)=>'<li><span>'+esc(p.name)+'</span><b>'+esc(n0(p.kcal))+'</b><button type="button" class="small ghost" data-i="'+i+'">Remove</button></li>').join('');
+ $(kcalBox).placeholder=list.length?n0(list.reduce((a,p)=>a+p.kcal,0)):'';
 }
+let picked=[], aPicked=[];
+const drawPicked=()=>drawItems(picked,'fItems','mKcal'), drawAPicked=()=>drawItems(aPicked,'aItems','xKcal');
 $('fAdd').addEventListener('click',()=>{
  const f=findFood($('fSearch').value), q=+$('fQty').value||1;$('mErr').textContent='';
  if(!f){$('mErr').textContent='Pick a food from the list, or type the calories below.';return}
  picked.push({name:(q===1?'':q+' × ')+f[0]+' ('+f[1]+')',kcal:f[2]*q});
  $('fSearch').value='';$('fQty').value='1';drawPicked();$('fSearch').focus();
 });
-let dropL=[];
-function dropShow(){
- const q=$('fSearch').value.trim().toLowerCase(), all=allFoods();
- let m=all;
- if(q&&!all.some(f=>foodLabel(f).toLowerCase()===q)){m=all.filter(f=>f[0].toLowerCase().includes(q));m=[...m.filter(f=>f[0].toLowerCase().startsWith(q)),...m.filter(f=>!f[0].toLowerCase().startsWith(q))]}
- dropL=m;
- const row=(f,i)=>'<button type="button" class="fo" role="option" data-n="'+i+'"><span>'+esc(f[0])+'</span><span>'+esc(f[1])+' · '+esc(n0(f[2]))+' kcal</span></button>';
- const mine=m.map((f,i)=>[f,i]).filter(x=>x[0][3]), built=m.map((f,i)=>[f,i]).filter(x=>!x[0][3]);
- $('fDrop').innerHTML=m.length?(mine.length?'<div class="grp">My foods</div>'+mine.map(x=>row(...x)).join(''):'')+(built.length?(mine.length?'<div class="grp">Built in</div>':'')+built.map(x=>row(...x)).join(''):''):'<div class="none">No match. Type the calories below instead.</div>';
- $('fDrop').hidden=false;$('fSearch').setAttribute('aria-expanded','true');
-}
-function dropHide(){$('fDrop').hidden=true;$('fSearch').setAttribute('aria-expanded','false')}
-$('fSearch').addEventListener('focus',dropShow);
-$('fSearch').addEventListener('input',dropShow);
-$('fSearch').addEventListener('blur',()=>setTimeout(dropHide,150));
-$('fDrop').addEventListener('pointerdown',e=>{if(e.target.closest('.fo'))e.preventDefault()});
-$('fDrop').addEventListener('click',e=>{const b=e.target.closest('.fo');if(!b)return;const f=dropL[+b.dataset.n];if(!f)return;$('fSearch').value=foodLabel(f);dropHide();$('fSearch').blur()});
-$('fSearch').addEventListener('keydown',e=>{if(e.key==='Escape'){dropHide();return}if(e.key==='Enter'){e.preventDefault();dropHide();$('fAdd').click()}});
+$('aAdd').addEventListener('click',()=>{
+ const a=findAct($('aSearch').value), min=+$('xMin').value||0;$('xErr').textContent='';
+ if(!a){$('xErr').textContent='Pick an activity from the list, or type the calories below.';return}
+ if(!(min>0)){$('xErr').textContent='Enter the minutes for '+a.name+'.';$('xMin').focus();return}
+ const k=actRate(a);if(k==null){$('xErr').textContent='Save your profile first so your weight is known, or type the calories below.';return}
+ aPicked.push({name:min+' min '+a.name,min,kcal:k*min/60});
+ $('aSearch').value='';$('xMin').value='';drawAPicked();
+});
 $('fItems').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b){picked.splice(+b.dataset.i,1);drawPicked()}});
-$('xAct').addEventListener('change',xActChange);
-$('xSave').addEventListener('change',xActChange);
+$('aItems').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b){aPicked.splice(+b.dataset.i,1);drawAPicked()}});
 
 // ---------- forms ----------
 $('mealF').addEventListener('submit',async ev=>{
@@ -530,21 +544,21 @@ $('mealF').addEventListener('submit',async ev=>{
 });
 $('exF').addEventListener('submit',async ev=>{
  ev.preventDefault();$('xErr').textContent='';
- const a=$('xAct').value, mine=a.startsWith('m:')?st.myActs.find(x=>'m:'+x.id===a):null, act=a==='other'||mine?null:ACTS[+a];
- const min=+$('xMin').value||0, typed=$('xKcal').value, t=parseWhen($('xWhen').value), nm=$('xName').value.trim(), keep=$('xSave').checked;
- if(!typed&&!((act||mine)&&min)){$('xErr').textContent=act||mine?'Enter the minutes, or the calories.':'Type the calories for this activity.';return}
- const kg=st.profile?.kg;
- if(!typed&&act&&!(kg>0)){$('xErr').textContent='Save your profile first so your weight is known, or type the calories.';return}
- if(keep&&!(min>0)){$('xErr').textContent='Enter the minutes so the rate per hour can be saved.';return}
- if(keep&&!nm&&!mine&&!act){$('xErr').textContent='Give the activity a name to save it.';$('xName').focus();return}
- const kcal=typed?+typed:mine?mine.kph*min/60:(act[1]-1)*kg*min/60;
- const desc=mine?mine.name:act?act[0]:(nm||'Exercise');
- await putEntry({id:newId(),kind:'ex',desc,min,kcal,est:!typed,t});
+ if($('aSearch').value.trim()){$('aAdd').click();if($('xErr').textContent)return}
+ const typed=$('xKcal').value, t=parseWhen($('xWhen').value);
+ if(!typed&&!aPicked.length){$('xErr').textContent='Add activities from the list or type the calories.';return}
+ const sum=aPicked.reduce((a,p)=>a+p.kcal,0), mins=aPicked.length?aPicked.reduce((a,p)=>a+p.min,0):(+$('xMin').value||0);
+ const own=$('xDesc').value.trim(), keep=$('xSave').checked;
+ if(keep&&!own){$('xErr').textContent='Give it a name in Description to save it as your activity.';$('xDesc').focus();return}
+ if(keep&&!(mins>0)){$('xErr').textContent='Enter the minutes so the rate per hour can be saved.';$('xMin').focus();return}
+ const kcal=typed?+typed:sum, items=typed?[]:aPicked.map(p=>({name:p.name,kcal:p.kcal}));
+ const desc=own||(aPicked.length?aPicked.map(p=>p.name).join(', '):'Exercise');
+ await putEntry({id:newId(),kind:'ex',desc,min:mins,kcal,items,est:!typed,t});
  if(keep){
-  const name=nm||desc, kph=Math.round(kcal/min*60), ex=st.myActs.find(x=>x.name.toLowerCase()===name.toLowerCase());
-  saveMine('myActs',ex?{...ex,kph}:{id:newId(),name,kph});showToast(ex?'Logged and updated in my activities':'Logged and saved to my activities',false);
+  const kph=Math.round(kcal/mins*60), ex=st.myActs.find(x=>x.name.toLowerCase()===own.toLowerCase());
+  saveMine('myActs',ex?{...ex,kph}:{id:newId(),name:own,kph});showToast(ex?'Logged and updated in my activities':'Logged and saved to my activities',false);
  }
- $('xMin').value='';$('xKcal').value='';$('xWhen').value='';$('xName').value='';$('xSave').checked=false;xActChange();
+ aPicked=[];drawAPicked();$('xMin').value='';$('xKcal').value='';$('xWhen').value='';$('xDesc').value='';$('xSave').checked=false;descLabel();
 });
 
 // ---------- managing my lists ----------
@@ -731,8 +745,8 @@ $('sDisc').addEventListener('click',()=>{sync={token:'',gist:'',last:0};saveSync
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow()});
 setInterval(()=>{if(!document.hidden)syncNow()},5*60e3);
 
-function descLabel(){$('mDescL').textContent=$('mSave').checked?'Description (needed as the food\'s name)':'Description (optional)'}
-$('mSave').addEventListener('change',descLabel);descLabel();
+function descLabel(){$('mDescL').textContent=$('mSave').checked?'Description (needed as the food\'s name)':'Description (optional)';$('xDescL').textContent=$('xSave').checked?'Description (needed as the activity\'s name)':'Description (optional)'}
+$('mSave').addEventListener('change',descLabel);$('xSave').addEventListener('change',descLabel);descLabel();
 loadLocal();fillProfile(st.profile);setUnits(imp,false);fillLists();drawMine();render();syncMsg();syncNow();
 drawStore();
 setInterval(()=>{drawHero();drawSum()},15000);
