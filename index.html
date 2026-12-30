@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meal clock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#160b05);--ink:light-dark(#1d1108,#fbeee4);--mute:light-dark(#6d5a4c,#c2ab9a);
+--hero:light-dark(#ff6b1a,#3b1704);--heroInk:light-dark(#1d1108,#fff3ea);--ring:light-dark(#1d1108,#ff7a2a);--track:light-dark(#ffb489,#5b2a0e);
+--card:light-dark(#fff3ea,#24130a);--line:light-dark(#f1d9c8,#3d2414);--acc:light-dark(#0b5fd6,#7fb2ff);--warn:light-dark(#b3261e,#ff9a8f);--ex:light-dark(#0b5fd6,#7fb2ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,48px);font-weight:800}
+h2{font-size:clamp(24px,3vw,30px);font-weight:700;margin-bottom:12px}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+#top{background:var(--hero);color:var(--heroInk)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;margin-top:20px}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+.clock{position:relative;max-width:360px;width:100%;justify-self:center}
+.clock svg{width:100%;height:auto;display:block}
+.clock .mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:18%}
+.big{font-family:Outfit,sans-serif;font-weight:800;font-size:clamp(40px,8vw,64px);line-height:1}
+.sub{font-size:16px;opacity:.85}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px}
+.fact b{display:block;font-family:Outfit,sans-serif;font-size:clamp(26px,3.4vw,36px);font-weight:700;line-height:1.1}
+.fact span{font-size:14px;opacity:.85}
+.meter{grid-column:1/-1}
+.bar{height:14px;border-radius:7px;background:var(--track);overflow:hidden;display:flex;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--ring)}
+.msg{font-size:15px;margin-top:8px}
+form{display:grid;gap:12px}
+.forms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+@media(max-width:760px){.forms{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border-radius:18px;padding:clamp(16px,2.5vw,24px)}
+label{display:grid;gap:4px;font-size:14px;font-weight:500;color:var(--mute)}
+input,select,textarea{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+textarea{resize:vertical;min-height:64px}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px}
+button{font:600 16px Inter,sans-serif;min-height:44px;padding:10px 18px;border-radius:999px;border:0;cursor:pointer;background:var(--ink);color:var(--bg)}
+button.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+button.small{min-height:36px;padding:6px 12px;font-size:14px}
+button:disabled{opacity:.5;cursor:wait}
+.hint{font-size:14px;color:var(--mute);margin:0}
+.err{color:var(--warn);font-size:14px;margin:0}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{border-radius:0;background:transparent;color:var(--ink);min-height:40px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.out{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:8px}
+.out div{background:var(--bg);border-radius:12px;padding:10px 12px}
+.out b{display:block;font-family:Outfit,sans-serif;font-size:26px}
+.out span{font-size:13px;color:var(--mute)}
+.day{margin:18px 0 6px;font-weight:600;font-family:Outfit,sans-serif;font-size:19px}
+ul{list-style:none;margin:0;padding:0}
+li.e{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+li.e .t{font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px;width:5.2em}
+li.e .k{font-family:Outfit,sans-serif;font-weight:700;font-size:20px;text-align:end;white-space:nowrap}
+li.e.x .k{color:var(--ex)}
+li.e .d small{display:block;color:var(--mute);font-size:13px}
+li.e .acts{grid-column:2/-1;display:flex;gap:8px;flex-wrap:wrap}
+.edit{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:end}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 18px;border-radius:999px;display:flex;gap:12px;align-items:center;max-width:calc(100vw - 32px)}
+#toast button{background:var(--bg);color:var(--ink)}
+#toast[hidden]{display:none}
+.head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
+#store{font-size:14px;opacity:.85}
+.carry{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:15px}
+.carry[hidden]{display:none}
+#top button.ghost{color:var(--heroInk);border-color:currentColor}
+table{border-collapse:collapse;width:100%;margin-top:12px;font-variant-numeric:tabular-nums}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:end;white-space:nowrap}
+th{font-size:14px;font-weight:600;color:var(--mute)}
+th:first-child,td:first-child{text-align:start}
+td.pos{color:var(--ex);font-weight:600}td.neg{color:var(--warn);font-weight:600}
+tr.now td{background:var(--card)}
+td.muted{color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+.items li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.items li span{flex:1}
+.filebtn{display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;border-radius:999px;border:1.5px solid var(--line);color:var(--ink);font:600 16px Inter,sans-serif;cursor:pointer}
+.filebtn input{position:absolute;opacity:0;width:1px;height:1px}
+.filebtn:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+h3{font-size:20px;font-weight:700;margin-bottom:8px}
+.check{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;min-height:44px}
+.check input{width:22px;height:22px;min-height:0;accent-color:var(--ink)}
+.mine li,.addrow{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.addrow{border:0}
+.mine li>input[data-f=name],.addrow>input:first-child{grid-column:1/-1}
+#myA li{grid-template-columns:minmax(0,1fr) auto}
+.mine li.hint{display:block;border:0}
+.mine input,.addrow input{padding:8px 10px}
+label[hidden]{display:none}
+.paste{display:grid;gap:8px;margin-top:8px}.paste[hidden]{display:none}
+.sync{margin-top:12px;background:var(--bg)}.sync #sTok{flex:1;min-width:200px}
+#sOn[hidden],#sOff[hidden]{display:none}
+.empty{padding:20px 0;color:var(--mute)}
+@media(prefers-reduced-motion:no-preference){#arc{transition:stroke-dashoffset .6s}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header id="top" class="band">
+ <div class="wrap">
+  <div class="head"><h1>Meal clock</h1><span id="store">Loading…</span></div>
+  <div class="hero">
+   <div class="clock">
+    <svg viewBox="0 0 220 220" aria-hidden="true">
+     <circle cx="110" cy="110" r="92" fill="none" stroke="var(--track)" stroke-width="16"/>
+     <circle id="arc" cx="110" cy="110" r="92" fill="none" stroke="var(--ring)" stroke-width="16" stroke-linecap="round" transform="rotate(-90 110 110)" stroke-dasharray="578.05" stroke-dashoffset="578.05"/>
+    </svg>
+    <div class="mid" aria-live="polite">
+     <div class="sub" id="cLabel">Next meal</div>
+     <div class="big" id="cTime">–</div>
+     <div class="sub" id="cIn"></div>
+    </div>
+   </div>
+   <div>
+    <div class="facts">
+     <div class="fact"><b id="fLeft">–</b><span id="fLeftL">kcal still to burn off</span></div>
+     <div class="fact"><b id="fRate">–</b><span>kcal burned per hour</span></div>
+     <div class="fact"><b id="fEat">–</b><span>eaten today</span></div>
+     <div class="fact"><b id="fEx">–</b><span>burned by exercise today</span></div>
+     <div class="meter"><span id="mLabel" class="sub">Today against your target</span><div class="bar" role="img" id="mBar"><i id="mFill" style="width:0"></i></div></div>
+    </div>
+    <p class="msg" id="hMsg"></p>
+    <div class="carry"><button type="button" class="small ghost" id="rBtn">Reset balance</button></div>
+    <div class="carry" id="rAsk" hidden><span>Set the balance to zero now? Banked or owed calories are cleared; the log stays.</span><button type="button" class="small" id="rYes">Reset</button><button type="button" class="small ghost" id="rNo">Cancel</button></div>
+   </div>
+  </div>
+ </div>
+</header>
+
+<main>
+<section class="band" id="log-it">
+ <div class="wrap forms">
+  <form id="mealF" class="panel">
+   <h2>Log a meal</h2>
+   <div class="row">
+    <label style="grid-column:span 2">Find a food<input id="fSearch" list="foods" autocomplete="off" placeholder="Type: banana, rice, chicken…"></label>
+    <label>Portions<input id="fQty" type="number" inputmode="decimal" min="0" step="0.25" value="1"></label>
+   </div>
+   <div><button type="button" class="ghost" id="fAdd">Add food</button></div>
+   <datalist id="foods"></datalist>
+   <ul id="fItems" class="items"></ul>
+   <label>Description (optional)<input id="mDesc" placeholder="e.g. lunch at work"></label>
+   <div class="row">
+    <label>Calories (blank = sum of foods)<input id="mKcal" type="number" inputmode="numeric" min="0" step="1"></label>
+    <label>When (blank = now)<input id="mWhen" type="datetime-local"></label>
+   </div>
+   <label class="check"><input type="checkbox" id="mSave"> Save as my food (uses the description as its name)</label>
+   <button id="mBtn" type="submit">Log meal</button>
+   <p class="err" id="mErr"></p>
+  </form>
+  <form id="exF" class="panel">
+   <h2>Log exercise</h2>
+   <label>Activity<select id="xAct"></select></label>
+   <label id="xNameL" hidden>Name<input id="xName" placeholder="e.g. Spin class"></label>
+   <div class="row">
+    <label>Minutes<input id="xMin" type="number" inputmode="numeric" min="1" step="1"></label>
+    <label>Calories (blank = calculate)<input id="xKcal" type="number" inputmode="numeric" min="0" step="1"></label>
+    <label>When (blank = now)<input id="xWhen" type="datetime-local"></label>
+   </div>
+   <label class="check"><input type="checkbox" id="xSave"> Save as my activity (remembers calories per hour)</label>
+   <button id="xBtn" type="submit">Log exercise</button>
+   <p class="hint">Calculated as (MET − 1) × your weight × hours: only the calories burned on top of resting, since your resting burn is already in the clock. If you type your own number (say, from a watch), take off your resting burn for that time.</p>
+   <p class="err" id="xErr"></p>
+  </form>
+ </div>
+</section>
+
+<section class="band" id="days" style="padding-top:0">
+ <div class="wrap">
+  <h2>Daily summary</h2>
+  <p class="hint">Earned is your burn rate times the hours counted that day. Net = earned + exercise − eaten. The balance is where you stood at the end of the day; today's row runs up to now.</p>
+  <div class="scroll" id="sumBox"></div>
+ </div>
+</section>
+
+<section class="band" id="history" style="padding-top:0">
+ <div class="wrap">
+  <h2>Log</h2>
+  <div id="log"></div>
+ </div>
+</section>
+
+<section class="band" id="mine" style="padding-top:0">
+ <div class="wrap">
+  <h2>My foods and activities</h2>
+  <p class="hint">Yours show first in the food search and the activity list. Edit a value and it saves when you leave the box.</p>
+  <div class="forms" style="margin-top:12px">
+   <div class="panel">
+    <h3>My foods</h3>
+    <ul id="myF" class="mine"></ul>
+    <form id="nfF" class="addrow">
+     <input id="nfN" aria-label="Food name" placeholder="Name">
+     <input id="nfP" aria-label="Portion" placeholder="Portion, e.g. 1 bowl">
+     <input id="nfK" aria-label="Calories" type="number" min="0" inputmode="numeric" placeholder="kcal">
+     <button type="submit" class="small">Add</button>
+    </form>
+    <p class="err" id="nfE"></p>
+   </div>
+   <div class="panel">
+    <h3>My activities</h3>
+    <ul id="myA" class="mine"></ul>
+    <form id="naF" class="addrow">
+     <input id="naN" aria-label="Activity name" placeholder="Name">
+     <input id="naK" aria-label="Calories per hour above resting" type="number" min="0" inputmode="numeric" placeholder="kcal per hour">
+     <input id="naM" aria-label="Or MET value" type="number" min="1" step="0.1" inputmode="decimal" placeholder="or MET">
+     <button type="submit" class="small">Add</button>
+    </form>
+    <p class="hint">Calories per hour above resting. Or give a MET value and it works it out from your weight.</p>
+    <p class="err" id="naE"></p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="profile" style="background:var(--card)">
+ <div class="wrap">
+  <div class="head"><h2>Your profile and goal</h2>
+   <div class="seg" role="group" aria-label="Units"><button type="button" id="uM" aria-pressed="true">kg · cm</button><button type="button" id="uI" aria-pressed="false">lb · in</button></div>
+  </div>
+  <form id="profF">
+   <div class="row">
+    <label>Sex<select id="pSex"><option value="m">Male</option><option value="f">Female</option></select></label>
+    <label>Age<input id="pAge" type="number" inputmode="numeric" min="14" max="100"></label>
+    <label id="lH">Height (cm)<input id="pH" type="number" inputmode="decimal" step="0.1"></label>
+    <label id="lW">Weight (kg)<input id="pW" type="number" inputmode="decimal" step="0.1"></label>
+   </div>
+   <div class="row">
+    <label id="lL">Lose (kg)<input id="pLose" type="number" inputmode="decimal" step="0.1" min="0"></label>
+    <label>Over (weeks)<input id="pWeeks" type="number" inputmode="numeric" min="1" step="1"></label>
+    <label>Activity outside logged exercise<select id="pAct">
+     <option value="1">None: resting rate only</option>
+     <option value="1.2">Desk job, little moving (×1.2)</option>
+     <option value="1.375">On your feet some (×1.375)</option>
+     <option value="1.55">On your feet most of the day (×1.55)</option>
+    </select></label>
+   </div>
+   <div class="out" id="pOut"></div>
+   <p class="err" id="pWarn"></p>
+   <div><button type="submit" id="pBtn">Save profile</button></div>
+   <div class="carry" style="margin-top:4px"><button type="button" class="ghost" id="bExp">Export backup</button><label class="ghost filebtn">Import backup<input id="bImp" type="file" accept=".json,application/json"></label><button type="button" class="ghost" id="bPaste">Paste backup</button><span class="hint" id="bMsg"></span></div>
+   <div id="pasteBox" class="paste" hidden><label>Paste the text from Copy backup in the claude.ai version<textarea id="pasteT" rows="4"></textarea></label><div><button type="button" id="pasteGo">Add to my log</button></div></div>
+   <div class="panel sync">
+    <h3>Sync between devices</h3>
+    <p class="hint" id="sState">Not connected: this device only.</p>
+    <div id="sOn" class="carry"><input id="sTok" type="password" autocomplete="off" spellcheck="false" aria-label="GitHub token" placeholder="GitHub token with gist permission"><button type="button" class="small" id="sConnect">Connect</button></div>
+    <div id="sOff" class="carry" hidden><button type="button" class="small" id="sNow">Sync now</button><button type="button" class="small ghost" id="sDisc">Disconnect</button></div>
+    <p class="hint">Keeps this device and your others in step through a private gist in your GitHub account. Use the same token on each device. It syncs when you open the page, a few seconds after each change, and every 5 minutes. The token is stored in this browser only.</p>
+   </div>
+   <p class="hint">Your data, including your foods and activities, stays in this browser on this device. Export a backup now and then, and import it to move to another device or browser. Paste backup adds entries copied from the claude.ai version; entries already here are not doubled.</p>
+   <p class="hint">Resting rate uses the Mifflin–St Jeor equation, which needs age as well as sex, height and weight. The deficit assumes about 7,700 kcal per kg of fat (3,500 per lb). The clock spends your daily target evenly over 24 hours, sleep included: each meal pushes the next meal time later by its calories ÷ burn rate, and exercise pulls it earlier the same way. It is one running balance from midnight on the day you first saved your profile: it earns your burn rate every hour, day and night, so calories you don't eat carry over to later, and so does eating too much. Reset balance starts it again from zero. Meals and exercise logged before the start (or the last reset) don't count, and a changed target applies from the moment you save it; earlier hours keep the old one.</p>
+  </form>
+ </div>
+</section>
+</main>
+<div id="toast" hidden><span id="tMsg"></span><button type="button" class="small" id="tUndo">Undo</button></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const H=3600e3, KG=0.45359237, IN=2.54;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS='mealclock.v1';
+let st={profile:null,entries:[],myFoods:[],myActs:[],del:{}}, imp=false, db=null, base=null, sample=null, editing=null, undo=null, toastT=0;
+
+function loadLocal(){try{const s=JSON.parse(localStorage.getItem(LS)||'null');if(s){st.profile=s.profile||null;st.entries=s.entries||[];st.myFoods=s.myFoods||[];st.myActs=s.myActs||[];st.del=s.del||{};imp=!!s.imp}}catch(e){}}
+function quietSave(){try{localStorage.setItem(LS,JSON.stringify({profile:st.profile,entries:st.entries,myFoods:st.myFoods,myActs:st.myActs,del:st.del,imp}))}catch(e){}}
+function saveLocal(){quietSave();if(typeof queueSync==='function')queueSync()}
+
+// ---------- maths ----------
+function calc(p){
+ if(!p||!(p.kg>0&&p.cm>0&&p.age>0))return null;
+ const rmr=10*p.kg+6.25*p.cm-5*p.age+(p.sex==='f'?-161:5);
+ const keep=rmr*(p.act||1);
+ const def=p.weeks>0?(p.loseKg||0)*7700/(p.weeks*7):0;
+ const target=keep-def;
+ return {rmr,keep,def,target,rate:target/24};
+}
+// Calories earned between times a and b. Each profile save adds {from, rate} to profile.hist,
+// so hours before a change keep the old burn rate. Profiles saved before this existed use their current rate throughout.
+function earned(a,b){
+ if(!(b>a))return 0;
+ const c=calc(st.profile); if(!c)return 0;
+ const h=(st.profile.hist&&st.profile.hist.length)?st.profile.hist:[{from:0,rate:c.rate}];
+ let sum=0;
+ for(let i=0;i<h.length;i++){
+  const lo=Math.max(a,i?h[i].from:-Infinity), hi=Math.min(b,i+1<h.length?h[i+1].from:Infinity);
+  if(hi>lo)sum+=h[i].rate*(hi-lo)/H;
+ }
+ return sum;
+}
+// One running balance from the start (first profile save, or the last reset):
+// it earns rate kcal every hour around the clock, meals spend it, exercise adds to it.
+// Below zero = still burning off food; the next meal is due when it climbs back to zero.
+function timeline(now=Date.now()){
+ const c=calc(st.profile); if(!c||c.rate<=0)return null;
+ const start=st.profile.resetAt||dayStart(new Date(st.profile.start||st.profile.saved||now));
+ let bal=earned(start,now), lastMeal=null, meals=0;
+ for(const e of st.entries){
+  if(e.t<start)continue;
+  if(e.kind==='meal'){bal-=e.kcal;meals++;if(e.t<=now&&(lastMeal==null||e.t>lastMeal))lastMeal=e.t}
+  else bal+=e.kcal;
+ }
+ const due=bal<0?now+(-bal)/c.rate*H:null;
+ return {c,bal,due,lastMeal,meals,start};
+}
+
+// ---------- formatting ----------
+const sameDay=(a,b)=>a.toDateString()===b.toDateString();
+function fmtT(ms){const d=new Date(ms),n=new Date();const t=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+ if(sameDay(d,n))return t;const tm=new Date(n);tm.setDate(n.getDate()+1);if(sameDay(d,tm))return 'tomorrow '+t;
+ const y=new Date(n);y.setDate(n.getDate()-1);if(sameDay(d,y))return 'yesterday '+t;return d.toLocaleDateString([],{month:'short',day:'numeric'})+' '+t}
+function dur(ms){const m=Math.round(ms/6e4);const h=Math.floor(m/60);return h?`${h} h ${m%60} m`:`${m} m`}
+const n0=x=>Math.round(x).toLocaleString();
+function dayStart(d=new Date()){const s=new Date(d);s.setHours(0,0,0,0);return s.getTime()}
+function localInput(ms){const d=new Date(ms);const p=x=>String(x).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`}
+function parseWhen(v){if(!v)return Date.now();const t=new Date(v).getTime();return isNaN(t)?Date.now():t}
+
+// ---------- hero ----------
+function drawHero(){
+ const tl=timeline(), now=Date.now(), arc=$('arc');
+ const today=dayStart(), todays=st.entries.filter(e=>e.t>=today&&e.t<=now+H*24);
+ const eat=todays.filter(e=>e.kind==='meal').reduce((s,e)=>s+e.kcal,0), ex=todays.filter(e=>e.kind==='ex').reduce((s,e)=>s+e.kcal,0);
+ $('fEat').textContent=n0(eat); $('fEx').textContent=n0(ex);
+ if(!tl){
+  $('cLabel').textContent='Set up first';$('cTime').textContent='–';$('cIn').textContent='Fill in your profile below';
+  $('fLeft').textContent='–';$('fRate').textContent='–';arc.style.strokeDashoffset=578.05;$('mFill').style.width='0';
+  $('hMsg').textContent='';return;
+ }
+ const {c,bal,due,lastMeal,meals,start}=tl;
+ $('fRate').textContent=c.rate.toFixed(0);
+ const allow=c.target+ex, pct=allow>0?Math.min(100,eat/allow*100):0;
+ $('mFill').style.width=pct+'%';
+ $('mLabel').textContent=`Today: ${n0(eat)} of ${n0(allow)} kcal (target ${n0(c.target)}${ex?` + ${n0(ex)} exercise`:''})`;
+ $('mBar').setAttribute('aria-label',$('mLabel').textContent);
+ if(due==null){
+  $('cLabel').textContent=meals?'Next meal':'No meals logged yet';
+  $('cTime').textContent='Now';
+  $('cIn').textContent=`${n0(bal)} kcal banked`;
+  $('fLeftL').textContent='kcal banked to eat now';$('fLeft').textContent=n0(bal);arc.style.strokeDashoffset=578.05;
+ }else{
+  const span=due-(lastMeal??now), f=span>0?Math.min(1,(due-now)/span):1;
+  const dd=new Date(due), tt=dd.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}), ft=fmtT(due), dayW=ft.endsWith(tt)?ft.slice(0,-tt.length).trim():'';
+  $('cLabel').textContent=dayW?`Next meal ${dayW} at`:'Next meal at';$('cTime').textContent=tt;$('cIn').textContent='in '+dur(due-now);
+  $('fLeftL').textContent='kcal still to burn off';$('fLeft').textContent=n0(-bal);arc.style.strokeDashoffset=(578.05*(1-f)).toFixed(1);
+ }
+ const rem=allow-eat, since=new Date(start).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+ $('hMsg').textContent=(rem>=0?`${n0(rem)} kcal of today's target left. `:`${n0(-rem)} kcal over today's target. `)+`Balance counted since ${since}; it carries over from day to day.`;
+}
+
+// ---------- log ----------
+function drawLog(){
+ const es=[...st.entries].sort((a,b)=>b.t-a.t), box=$('log');
+ if(!es.length){box.innerHTML='<p class="empty">Nothing logged yet. Meals and exercise you log appear here, newest first.</p>';return}
+ let html='',day='';
+ for(const e of es.slice(0,300)){
+  const d=new Date(e.t).toDateString();
+  if(d!==day){if(day)html+='</ul>';day=d;
+   const dm=es.filter(x=>new Date(x.t).toDateString()===d);
+   const eat=dm.filter(x=>x.kind==='meal').reduce((s,x)=>s+x.kcal,0),ex=dm.filter(x=>x.kind==='ex').reduce((s,x)=>s+x.kcal,0);
+   html+=`<div class="day">${esc(new Date(e.t).toLocaleDateString([],{weekday:'long',month:'short',day:'numeric'}))} · ${n0(eat)} in${ex?`, ${n0(ex)} out`:''}</div><ul>`}
+  const items=e.items&&e.items.length?e.items.map(i=>`${i.name} ${Math.round(i.kcal)}`).join(', '):'';
+  const sub=[e.kind==='ex'&&e.min?`${e.min} min`:'',items,e.est?'estimated':''].filter(Boolean).join(' · ');
+  html+=`<li class="e ${e.kind==='ex'?'x':''}" data-id="${esc(e.id)}"><span class="t">${esc(new Date(e.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))}</span>
+   <span class="d">${esc(e.desc||(e.kind==='ex'?'Exercise':'Meal'))}${sub?`<small>${esc(sub)}</small>`:''}</span>
+   <span class="k">${e.kind==='ex'?'−':'+'}${n0(e.kcal)}</span>`;
+  if(editing===e.id)html+=`<div class="edit"><label>Calories<input id="eK" type="number" min="0" value="${esc(Math.round(e.kcal))}"></label><label>When<input id="eT" type="datetime-local" value="${esc(localInput(e.t))}"></label><label>Description<input id="eD" value="${esc(e.desc)}"></label><div style="display:flex;gap:8px"><button type="button" class="small" data-a="save">Save</button><button type="button" class="small ghost" data-a="cancel">Cancel</button></div></div>`;
+  else html+=`<span class="acts"><button type="button" class="small ghost" data-a="edit">Edit</button><button type="button" class="small ghost" data-a="del">Delete</button></span>`;
+  html+='</li>';
+ }
+ box.innerHTML=html+'</ul>';
+}
+function drawSum(){
+ const box=$('sumBox'), c=calc(st.profile), now=Date.now();
+ if(!c||c.rate<=0){box.innerHTML='<p class="empty">Save your profile to see a day-by-day summary.</p>';return}
+ const start=dayStart(new Date(st.profile.start||st.profile.saved||now)), cs=st.profile.resetAt||start;
+ const first=Math.min(start,...st.entries.map(e=>e.t));
+ const rows=[]; let run=0;
+ for(let d=dayStart(new Date(first));d<=now;d=dayStart(new Date(d+36*H))){
+  const nx=dayStart(new Date(d+36*H)), de=st.entries.filter(e=>e.t>=d&&e.t<nx);
+  const sum=(a,k)=>a.filter(e=>e.kind===k).reduce((s,e)=>s+e.kcal,0);
+  const eat=sum(de,'meal'), ex=sum(de,'ex');
+  let net=null, earn=null;
+  if(nx>cs){
+   const from=Math.max(d,cs), to=Math.min(nx,now);
+   earn=earned(from,to);
+   const ce=de.filter(e=>e.t>=cs);
+   net=earn+sum(ce,'ex')-sum(ce,'meal');
+   run+=net;
+  }
+  rows.push({d,eat,ex,earned:earn,net,run:net==null?null:run,now:d===dayStart()});
+ }
+ const sg=x=>x==null?'–':(x>0.5?'+':x<-0.5?'−':'')+n0(Math.abs(x));
+ const cl=x=>x==null?'muted':x>0.5?'pos':x<-0.5?'neg':'';
+ const body=rows.reverse().slice(0,120).map(r=>'<tr class="'+(r.now?'now':'')+'">'+
+  '<td>'+esc(r.now?'Today':new Date(r.d).toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'}))+'</td>'+
+  '<td>'+esc(n0(r.eat))+'</td><td>'+esc(n0(r.ex))+'</td>'+
+  '<td class="'+(r.earned==null?'muted':'')+'">'+esc(r.earned==null?'–':n0(r.earned))+'</td>'+
+  '<td class="'+cl(r.net)+'">'+esc(sg(r.net))+'</td><td class="'+cl(r.run)+'">'+esc(sg(r.run))+'</td></tr>').join('');
+ box.innerHTML='<table class="stack"><thead><tr><th>Day</th><th>Eaten</th><th>Exercise</th><th>Earned</th><th>Net</th><th>Balance</th></tr></thead><tbody>'+body+'</tbody></table>'+
+  (cs>start?'<p class="hint">Balance reset on '+esc(new Date(cs).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))+'; days before it show –.</p>':'');
+}
+function render(){drawHero();drawSum();drawLog()}
+
+// ---------- storage ----------
+async function putEntry(e){
+ e={...e,local:!db,u:Date.now()};delete st.del[e.id];
+ const i=st.entries.findIndex(x=>x.id===e.id); if(i>=0)st.entries[i]=e;else st.entries.push(e);
+ saveLocal();render();
+ if(db)try{await db.doc(base+'/lists/log/'+e.id).set(e)}catch(err){showToast('Could not save to your account: '+(err.message||err),false)}
+}
+async function dropEntry(id){
+ st.entries=st.entries.filter(x=>x.id!==id);st.del[id]=Date.now();saveLocal();render();
+ if(db)try{await db.doc(base+'/lists/log/'+id).delete()}catch(err){showToast('Could not delete: '+(err.message||err),false)}
+}
+async function putProfile(p){
+ st.profile={...p,u:Date.now()};saveLocal();render();
+ if(db)try{await db.doc(base+'/profile').set(p)}catch(err){showToast('Could not save profile: '+(err.message||err),false)}
+}
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+function showToast(msg,canUndo){
+ $('tMsg').textContent=msg;$('tUndo').hidden=!canUndo;$('toast').hidden=false;
+ clearTimeout(toastT);toastT=setTimeout(()=>{$('toast').hidden=true;undo=null},6000);
+}
+
+// Approximate calories per portion (USDA-style typical values). [name, portion, kcal]
+const FOODS=[
+["Apple","1 medium",95],["Banana","1 medium",105],["Orange","1 medium",62],["Grapes","1 cup",104],["Strawberries","1 cup",49],["Blueberries","1 cup",84],["Watermelon","1 cup diced",46],["Mango","1 cup sliced",99],["Pear","1 medium",101],["Dates","3 dates",200],["Raisins","1/4 cup",123],["Avocado","1/2 fruit",120],
+["Egg, boiled or poached","1 large",78],["Egg, fried","1 large",90],["Scrambled eggs","2 eggs",200],["Omelette, plain","2 eggs",190],
+["Bread, white","1 slice",75],["Bread, wholemeal","1 slice",80],["Bagel, plain","1 medium",270],["Croissant","1 medium",230],["Pita bread","1 large",165],["Tortilla, flour","1 (8 in)",145],["Naan","1 piece",260],["English muffin","1 whole",135],
+["Rice, white, cooked","1 cup",205],["Rice, brown, cooked","1 cup",215],["Pasta, cooked","1 cup",220],["Quinoa, cooked","1 cup",222],["Couscous, cooked","1 cup",176],["Oatmeal, cooked with water","1 cup",160],["Granola","1/2 cup",300],["Cereal, cornflakes","1 cup",100],["Potato, baked","1 medium",160],["Sweet potato, baked","1 medium",105],["French fries","medium serving",365],["Mashed potatoes","1 cup",210],
+["Chicken breast, grilled","100 g",165],["Chicken thigh, roasted","100 g",210],["Beef steak, sirloin","100 g",245],["Ground beef, 85% lean, cooked","100 g",250],["Pork chop","100 g",230],["Bacon","2 slices",90],["Sausage, pork","1 link",170],["Ham, sliced","2 slices",60],["Turkey breast, sliced","2 slices",50],["Lamb, roasted","100 g",290],
+["Salmon, cooked","100 g",205],["Tuna, canned in water","1 can (140 g)",165],["White fish, cooked","100 g",120],["Shrimp, cooked","100 g",100],
+["Tofu, firm","100 g",145],["Lentils, cooked","1 cup",230],["Chickpeas, cooked","1 cup",270],["Black beans, cooked","1 cup",227],["Hummus","2 tbsp",70],["Falafel","3 pieces",170],
+["Milk, whole","1 cup",150],["Milk, 2%","1 cup",122],["Milk, skim","1 cup",83],["Oat milk","1 cup",120],["Yogurt, plain","1 cup",150],["Greek yogurt, plain nonfat","170 g",100],["Cheddar cheese","1 slice (28 g)",115],["Mozzarella","28 g",85],["Cottage cheese","1/2 cup",110],["Butter","1 tbsp",100],["Cream cheese","1 tbsp",50],
+["Olive oil","1 tbsp",120],["Mayonnaise","1 tbsp",95],["Ketchup","1 tbsp",20],["Peanut butter","2 tbsp",190],["Honey","1 tbsp",64],["Sugar","1 tsp",16],["Jam","1 tbsp",55],
+["Almonds","28 g (23 nuts)",165],["Walnuts","28 g",185],["Peanuts","28 g",160],["Cashews","28 g",155],
+["Broccoli, cooked","1 cup",55],["Carrots, raw","1 medium",25],["Salad greens","2 cups",15],["Tomato","1 medium",22],["Cucumber","1 cup sliced",16],["Corn","1 ear",90],["Peas","1 cup",117],["Mixed vegetables, cooked","1 cup",110],
+["Pizza, cheese","1 slice",285],["Pizza, pepperoni","1 slice",310],["Hamburger","1 regular",350],["Cheeseburger","1 regular",400],["Hot dog with bun","1",290],["Burrito, chicken","1 large",650],["Tacos, beef","2 tacos",370],["Sandwich, turkey","1 sandwich",350],["Sandwich, ham and cheese","1 sandwich",400],["Chicken nuggets","6 pieces",280],["Fried chicken","1 piece",320],["Sushi roll","6 pieces",250],["Ramen, instant","1 pack",380],["Caesar salad with chicken","1 bowl",450],["Soup, vegetable","1 cup",100],["Chili with beans","1 cup",290],["Spaghetti with tomato sauce","1 plate",450],["Mac and cheese","1 cup",350],["Fried rice","1 cup",240],["Shawarma wrap, chicken","1 wrap",550],["Kebab, chicken skewer","1 skewer",180],
+["Chocolate, milk","1 bar (43 g)",235],["Chocolate, dark","28 g",170],["Cookie","1 medium",150],["Donut, glazed","1",260],["Muffin","1 medium",420],["Ice cream","1/2 cup",140],["Cake","1 slice",350],["Potato chips","28 g",150],["Popcorn, air-popped","3 cups",95],["Protein bar","1 bar",220],
+["Coffee, black","1 cup",2],["Latte","12 oz",190],["Cappuccino","12 oz",120],["Tea, unsweetened","1 cup",2],["Orange juice","1 cup",110],["Soda, cola","12 oz can",140],["Beer","12 oz",155],["Wine","5 oz glass",125],["Smoothie, fruit","16 oz",300],["Protein shake","1 scoop with water",120]
+];
+// Compendium of Physical Activities MET values. Calories above resting = (MET − 1) × kg × hours.
+const ACTS=[
+["Walking, slow (2 mph)",2.8],["Walking, moderate (3 mph)",3.5],["Walking, brisk (4 mph)",5],["Hiking",6],["Running, 5 mph (12 min/mile)",8.3],["Running, 6 mph (10 min/mile)",9.8],["Running, 7.5 mph (8 min/mile)",11.8],
+["Cycling, leisurely",4],["Cycling, moderate (12–14 mph)",8],["Cycling, fast (14–16 mph)",10],["Stationary bike, moderate",6.8],["Swimming, leisurely",6],["Swimming, laps, moderate",8.3],
+["Weight training, moderate",3.5],["Weight training, vigorous",6],["Circuit training / HIIT",8],["Yoga",2.5],["Pilates",3],["Elliptical, moderate",5],["Rowing machine, moderate",7],["Jump rope",11],["Stair climbing",8.8],
+["Dancing",5],["Basketball",6.5],["Soccer",7],["Tennis, singles",8],["Golf, walking",4.8],["Housework, vigorous",3.5],["Gardening",3.8]
+];
+
+// ---------- built-in + my lists ----------
+// my foods: {id,name,portion,kcal}; my activities: {id,name,kph} (kcal per hour above resting)
+const foodLabel=f=>f[0]+' ('+f[1]+', '+Math.round(f[2])+' kcal)';
+const allFoods=()=>[...st.myFoods.map(f=>[f.name,f.portion||'1 serving',+f.kcal||0,true]),...FOODS];
+function fillLists(){
+ $('foods').innerHTML=allFoods().map(f=>'<option value="'+esc(foodLabel(f))+'"></option>').join('');
+ const cur=$('xAct').value;
+ $('xAct').innerHTML=(st.myActs.length?'<optgroup label="My activities">'+st.myActs.map(a=>'<option value="m:'+esc(a.id)+'">'+esc(a.name)+' ('+esc(n0(a.kph))+' kcal/h)</option>').join('')+'</optgroup>':'')+
+  '<optgroup label="Built in">'+ACTS.map((a,i)=>'<option value="'+i+'">'+esc(a[0])+'</option>').join('')+'</optgroup><option value="other">Other (type the calories)</option>';
+ if([...$('xAct').options].some(o=>o.value===cur))$('xAct').value=cur;
+ xActChange();
+}
+function xActChange(){const o=$('xAct').value==='other';$('xNameL').hidden=!o&&!$('xSave').checked}
+let picked=[];
+function findFood(q){q=q.trim().toLowerCase();if(!q)return null;const L=allFoods();
+ return L.find(f=>foodLabel(f).toLowerCase()===q)||L.find(f=>f[0].toLowerCase()===q)||L.find(f=>f[0].toLowerCase().startsWith(q))||L.find(f=>f[0].toLowerCase().includes(q))}
+function drawPicked(){
+ $('fItems').innerHTML=picked.map((p,i)=>'<li><span>'+esc(p.name)+'</span><b>'+esc(n0(p.kcal))+'</b><button type="button" class="small ghost" data-i="'+i+'">Remove</button></li>').join('');
+ $('mKcal').placeholder=picked.length?n0(picked.reduce((a,p)=>a+p.kcal,0)):'';
+}
+$('fAdd').addEventListener('click',()=>{
+ const f=findFood($('fSearch').value), q=+$('fQty').value||1;$('mErr').textContent='';
+ if(!f){$('mErr').textContent='Pick a food from the list, or type the calories below.';return}
+ picked.push({name:(q===1?'':q+' × ')+f[0]+' ('+f[1]+')',kcal:f[2]*q});
+ $('fSearch').value='';$('fQty').value='1';drawPicked();$('fSearch').focus();
+});
+$('fSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('fAdd').click()}});
+$('fItems').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b){picked.splice(+b.dataset.i,1);drawPicked()}});
+$('xAct').addEventListener('change',xActChange);
+$('xSave').addEventListener('change',xActChange);
+
+// ---------- forms ----------
+$('mealF').addEventListener('submit',async ev=>{
+ ev.preventDefault();$('mErr').textContent='';
+ if($('fSearch').value.trim())$('fAdd').click();
+ const typed=$('mKcal').value, t=parseWhen($('mWhen').value);
+ const sum=picked.reduce((a,p)=>a+p.kcal,0);
+ if(!typed&&!picked.length){$('mErr').textContent='Add foods from the list or type the calories.';return}
+ const kcal=typed?+typed:sum, items=typed?[]:picked.map(p=>({name:p.name,kcal:p.kcal}));
+ const own=$('mDesc').value.trim(), keep=$('mSave').checked;
+ if(keep&&!own){$('mErr').textContent='Give it a name in Description to save it as your food.';$('mDesc').focus();return}
+ const desc=own||(picked.length?picked.map(p=>p.name.replace(/ \(.*\)$/,'')).join(', '):'Meal');
+ await putEntry({id:newId(),kind:'meal',desc,kcal,items,est:!typed,t});
+ if(keep){saveMine('myFoods',{id:newId(),name:own,portion:'1 serving',kcal:Math.round(kcal)});showToast('Logged and saved to my foods',false)}
+ picked=[];drawPicked();$('mDesc').value='';$('mKcal').value='';$('mWhen').value='';$('mSave').checked=false;
+});
+$('exF').addEventListener('submit',async ev=>{
+ ev.preventDefault();$('xErr').textContent='';
+ const a=$('xAct').value, mine=a.startsWith('m:')?st.myActs.find(x=>'m:'+x.id===a):null, act=a==='other'||mine?null:ACTS[+a];
+ const min=+$('xMin').value||0, typed=$('xKcal').value, t=parseWhen($('xWhen').value), nm=$('xName').value.trim(), keep=$('xSave').checked;
+ if(!typed&&!((act||mine)&&min)){$('xErr').textContent=act||mine?'Enter the minutes, or the calories.':'Type the calories for this activity.';return}
+ const kg=st.profile?.kg;
+ if(!typed&&act&&!(kg>0)){$('xErr').textContent='Save your profile first so your weight is known, or type the calories.';return}
+ if(keep&&!(min>0)){$('xErr').textContent='Enter the minutes so the rate per hour can be saved.';return}
+ if(keep&&!nm&&!mine&&!act){$('xErr').textContent='Give the activity a name to save it.';$('xName').focus();return}
+ const kcal=typed?+typed:mine?mine.kph*min/60:(act[1]-1)*kg*min/60;
+ const desc=mine?mine.name:act?act[0]:(nm||'Exercise');
+ await putEntry({id:newId(),kind:'ex',desc,min,kcal,est:!typed,t});
+ if(keep){
+  const name=nm||desc, kph=Math.round(kcal/min*60), ex=st.myActs.find(x=>x.name.toLowerCase()===name.toLowerCase());
+  saveMine('myActs',ex?{...ex,kph}:{id:newId(),name,kph});showToast(ex?'Logged and updated in my activities':'Logged and saved to my activities',false);
+ }
+ $('xMin').value='';$('xKcal').value='';$('xWhen').value='';$('xName').value='';$('xSave').checked=false;xActChange();
+});
+
+// ---------- managing my lists ----------
+function saveMine(k,item){item={...item,u:Date.now()};delete st.del[item.id];const L=st[k],i=L.findIndex(x=>x.id===item.id);if(i>=0)L[i]=item;else L.push(item);L.sort((a,b)=>a.name.localeCompare(b.name));saveLocal();fillLists();drawMine()}
+function drawMine(){
+ const f=st.myFoods,a=st.myActs;
+ $('myF').innerHTML=f.length?f.map(x=>'<li data-k="myFoods" data-id="'+esc(x.id)+'"><input aria-label="Name" data-f="name" value="'+esc(x.name)+'"><input aria-label="Portion" data-f="portion" value="'+esc(x.portion)+'"><input aria-label="Calories" data-f="kcal" type="number" min="0" value="'+esc(x.kcal)+'"><button type="button" class="small ghost" data-del>Delete</button></li>').join(''):'<li class="hint">None yet.</li>';
+ $('myA').innerHTML=a.length?a.map(x=>'<li data-k="myActs" data-id="'+esc(x.id)+'"><input aria-label="Name" data-f="name" value="'+esc(x.name)+'"><input aria-label="Calories per hour" data-f="kph" type="number" min="0" value="'+esc(x.kph)+'"><button type="button" class="small ghost" data-del>Delete</button></li>').join(''):'<li class="hint">None yet.</li>';
+}
+for(const id of ['myF','myA']){
+ $(id).addEventListener('change',e=>{const i=e.target.closest('input[data-f]');if(!i)return;const li=i.closest('li'),L=st[li.dataset.k],x=L.find(y=>y.id===li.dataset.id);if(!x)return;
+  const f=i.dataset.f;x[f]=i.type==='number'?Math.max(0,+i.value||0):i.value.trim()||x[f];x.u=Date.now();saveLocal();fillLists()});
+ $(id).addEventListener('click',e=>{if(!e.target.closest('[data-del]'))return;const li=e.target.closest('li'),k=li.dataset.k,x=st[k].find(y=>y.id===li.dataset.id);if(!x)return;
+  st[k]=st[k].filter(y=>y!==x);st.del[x.id]=Date.now();saveLocal();fillLists();drawMine();undo={mine:k,item:x};showToast('Deleted '+x.name,true)});
+}
+$('nfF').addEventListener('submit',e=>{e.preventDefault();const n=$('nfN').value.trim(),k=+$('nfK').value;
+ if(!n||!(k>=0)||$('nfK').value===''){$('nfE').textContent='Enter a name and calories.';return}$('nfE').textContent='';
+ saveMine('myFoods',{id:newId(),name:n,portion:$('nfP').value.trim()||'1 serving',kcal:k});$('nfN').value='';$('nfP').value='';$('nfK').value='';$('nfN').focus()});
+$('naF').addEventListener('submit',e=>{e.preventDefault();const n=$('naN').value.trim(),k=+$('naK').value,m=+$('naM').value;
+ const kg=st.profile?.kg, kph=k>0?k:m>1&&kg>0?Math.round((m-1)*kg):0;
+ if(!n||!(kph>0)){$('naE').textContent=m>0&&!(kg>0)?'Save your profile first to use a MET value, or enter calories per hour.':'Enter a name and calories per hour (or a MET value).';return}$('naE').textContent='';
+ saveMine('myActs',{id:newId(),name:n,kph});$('naN').value='';$('naK').value='';$('naM').value='';$('naN').focus()});
+
+// ---------- backup ----------
+$('bExp').addEventListener('click',()=>{
+ const blob=new Blob([JSON.stringify({app:'meal-clock',v:3,profile:st.profile,entries:st.entries,myFoods:st.myFoods,myActs:st.myActs,del:st.del},null,1)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+ const d=new Date(),p=x=>String(x).padStart(2,'0');a.download='meal-clock-'+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'.json';
+ document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+ $('bMsg').textContent='Backup saved to your downloads.';
+});
+// d: parsed backup. Entries and my lists merge by id; the profile is replaced only from a file backup, or if there is none here.
+function importData(d,takeProfile){
+ if(!d||!Array.isArray(d.entries))throw 0;
+ const ok=d.entries.filter(x=>x&&typeof x.id==='string'&&(x.kind==='meal'||x.kind==='ex')&&isFinite(x.t)&&isFinite(x.kcal)).map(x=>{const{local,...y}=x;return y});
+ const have=new Map(st.entries.map(x=>[x.id,x]));const added=ok.filter(x=>!have.has(x.id)).length;ok.forEach(x=>have.set(x.id,x));
+ st.entries=[...have.values()];if(d.profile&&(takeProfile||!st.profile))st.profile={...d.profile};
+ const merge=(k,valid)=>{const m=new Map(st[k].map(x=>[x.id,x]));(Array.isArray(d[k])?d[k]:[]).filter(valid).forEach(x=>m.set(x.id,{...x,name:String(x.name)}));st[k]=[...m.values()].sort((a,b)=>a.name.localeCompare(b.name))};
+ merge('myFoods',x=>x&&typeof x.id==='string'&&x.name&&isFinite(x.kcal));merge('myActs',x=>x&&typeof x.id==='string'&&x.name&&isFinite(x.kph));
+ saveLocal();fillProfile(st.profile);fillLists();drawMine();render();
+ return {n:ok.length,added};
+}
+$('bImp').addEventListener('change',async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{const r=importData(JSON.parse(await f.text()),true);$('bMsg').textContent='Imported '+r.n+' entries, '+st.myFoods.length+' of my foods and '+st.myActs.length+' of my activities.'}
+ catch(err){$('bMsg').textContent='That file is not a Meal clock backup.'}
+ e.target.value='';
+});
+$('bPaste').addEventListener('click',()=>{$('pasteBox').hidden=!$('pasteBox').hidden;if(!$('pasteBox').hidden)$('pasteT').focus()});
+$('pasteGo').addEventListener('click',()=>{
+ try{const r=importData(JSON.parse($('pasteT').value),false);$('pasteT').value='';$('pasteBox').hidden=true;
+  $('bMsg').textContent='Added '+r.added+' new entries ('+(r.n-r.added)+' were already here).'}
+ catch(err){$('bMsg').textContent='That text is not a Meal clock backup. Copy it again with Copy backup.'}
+});
+
+$('log').addEventListener('click',ev=>{
+ const b=ev.target.closest('button[data-a]');if(!b)return;
+ const id=b.closest('li').dataset.id, e=st.entries.find(x=>x.id===id);if(!e)return;
+ const a=b.dataset.a;
+ if(a==='edit'){editing=id;drawLog();$('eK').focus()}
+ else if(a==='cancel'){editing=null;drawLog()}
+ else if(a==='save'){const k=+$('eK').value;if(!(k>=0))return;editing=null;
+  putEntry({...e,kcal:k,t:parseWhen($('eT').value),desc:$('eD').value.trim(),est:k===Math.round(e.kcal)?e.est:false,items:k===Math.round(e.kcal)?e.items:[]})}
+ else if(a==='del'){undo={...e};dropEntry(id);showToast(`Deleted ${e.kind==='ex'?'exercise':'meal'}`,true)}
+});
+$('tUndo').addEventListener('click',()=>{if(undo){if(undo.mine){st[undo.mine].push({...undo.item,u:Date.now()});delete st.del[undo.item.id];saveLocal();fillLists();drawMine()}else if('reset' in undo)putProfile({...st.profile,resetAt:undo.reset});else putEntry(undo);undo=null}$('toast').hidden=true});
+
+$('rBtn').addEventListener('click',()=>{if(!st.profile)return;$('rAsk').hidden=false;$('rYes').focus()});
+$('rNo').addEventListener('click',()=>{$('rAsk').hidden=true});
+$('rYes').addEventListener('click',()=>{$('rAsk').hidden=true;undo={reset:st.profile.resetAt||0};
+ putProfile({...st.profile,resetAt:Date.now()});showToast('Balance reset',true)});
+
+// ---------- profile ----------
+const fields=['pSex','pAge','pH','pW','pLose','pWeeks','pAct'];
+function readProfile(){
+ const h=+$('pH').value, w=+$('pW').value, l=+$('pLose').value;
+ return {sex:$('pSex').value,age:+$('pAge').value,cm:imp?h*IN:h,kg:imp?w*KG:w,loseKg:imp?l*KG:l,weeks:+$('pWeeks').value,act:+$('pAct').value,imp};
+}
+function fillProfile(p){
+ if(!p)return; imp=!!p.imp; setUnits(imp,false);
+ $('pSex').value=p.sex||'m';$('pAge').value=p.age||'';
+ const r=x=>x?Math.round(x*10)/10:'';
+ $('pH').value=r(imp?p.cm/IN:p.cm);$('pW').value=r(imp?p.kg/KG:p.kg);$('pLose').value=r(imp?p.loseKg/KG:p.loseKg);
+ $('pWeeks').value=p.weeks||'';$('pAct').value=String(p.act||1);
+}
+function drawCalc(){
+ const p=readProfile(), c=calc(p), out=$('pOut'), w=$('pWarn');
+ if(!c){out.innerHTML='';w.textContent='';return}
+ const u=imp?'lb':'kg', wk=p.weeks>0?(imp?p.loseKg/KG:p.loseKg)/p.weeks:0;
+ out.innerHTML=[[n0(c.rmr),'resting rate, kcal/day'],[n0(c.def),'daily deficit, kcal'],[n0(c.target),'daily target, kcal'],[c.rate.toFixed(0),'burn rate, kcal/hour'],[wk.toFixed(2)+' '+u,'loss per week']]
+  .map(([b,s])=>`<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+ const floor=p.sex==='f'?1200:1500, warns=[];
+ if(c.target<=0)warns.push('This goal needs more than your whole daily burn: lengthen the period or lower the target.');
+ else if(c.target<floor)warns.push(`A target under ${floor} kcal a day is usually only advised with medical supervision.`);
+ if(p.kg>0&&p.loseKg/p.weeks>p.kg*0.01)warns.push('This is faster than about 1% of body weight a week, the usual safe upper limit.');
+ w.textContent=warns.join(' ');
+}
+function setUnits(i,convert=true){
+ if(convert&&i!==imp){
+  const f=i?[1/IN,1/KG,1/KG]:[IN,KG,KG];
+  ['pH','pW','pLose'].forEach((id,k)=>{const v=+$(id).value;if(v)$(id).value=Math.round(v*f[k]*10)/10});
+ }
+ imp=i;$('uM').setAttribute('aria-pressed',!i);$('uI').setAttribute('aria-pressed',i);
+ $('lH').firstChild.textContent=`Height (${i?'in':'cm'})`;$('lW').firstChild.textContent=`Weight (${i?'lb':'kg'})`;$('lL').firstChild.textContent=`Lose (${i?'lb':'kg'})`;
+ drawCalc();
+}
+$('uM').addEventListener('click',()=>setUnits(false));$('uI').addEventListener('click',()=>setUnits(true));
+fields.forEach(id=>$(id).addEventListener('input',drawCalc));
+$('profF').addEventListener('submit',ev=>{
+ ev.preventDefault();const p=readProfile();
+ if(!calc(p)||!(p.weeks>0)){$('pWarn').textContent='Fill in age, height, weight, the amount to lose and the weeks.';return}
+ if(calc(p).target<=0){drawCalc();return}
+ const now=Date.now(), nr=calc(p).rate, old=st.profile&&calc(st.profile);
+ let hist=st.profile?.hist?.length?[...st.profile.hist]:(old?[{from:0,rate:old.rate}]:[]);
+ if(!hist.length)hist=[{from:0,rate:nr}];else if(Math.abs(hist[hist.length-1].rate-nr)>0.01)hist.push({from:now,rate:nr});
+ putProfile({...p,hist,start:st.profile?.start||st.profile?.saved||now,resetAt:st.profile?.resetAt||0,saved:now});showToast('Profile saved',false);
+});
+
+// ---------- start ----------
+// ---------- sync through a private GitHub Gist ----------
+// Each change stamps u (ms); deletions leave a tombstone in st.del {id: ms} so the other device drops them too.
+const SK='mealclock.sync', GIST_DESC='Meal clock sync', GIST_FILE='meal-clock.json';
+let sync={token:'',gist:'',last:0}, syncing=false, syncT=0, dirty=false;
+try{Object.assign(sync,JSON.parse(localStorage.getItem(SK)||'{}'))}catch(e){}
+const saveSync=()=>{try{localStorage.setItem(SK,JSON.stringify(sync))}catch(e){}};
+const stamp=x=>x.u||x.t||0;
+function mergeLists(a,b,del){
+ const m=new Map();for(const x of [...a,...b]){const o=m.get(x.id);if(!o||stamp(x)>stamp(o))m.set(x.id,x)}
+ return [...m.values()].filter(x=>!(del[x.id]>=stamp(x)));
+}
+function mergeAll(r){
+ const del={...(r.del||{})};for(const [k,v] of Object.entries(st.del))if(!(del[k]>=v))del[k]=v;
+ const old=Date.now()-120*24*H;for(const k in del)if(del[k]<old)delete del[k];
+ st.del=del;
+ st.entries=mergeLists(st.entries,Array.isArray(r.entries)?r.entries:[],del);
+ st.myFoods=mergeLists(st.myFoods,Array.isArray(r.myFoods)?r.myFoods:[],del).sort((a,b)=>a.name.localeCompare(b.name));
+ st.myActs=mergeLists(st.myActs,Array.isArray(r.myActs)?r.myActs:[],del).sort((a,b)=>a.name.localeCompare(b.name));
+ const rp=r.profile, lp=st.profile;
+ if(rp&&(!lp||(rp.u||rp.saved||0)>(lp.u||lp.saved||0)))st.profile=rp;
+}
+const payload=()=>({app:'meal-clock',v:3,profile:st.profile,entries:st.entries,myFoods:st.myFoods,myActs:st.myActs,del:st.del});
+async function gh(path,opt={}){
+ const res=await fetch('https://api.github.com'+path,{...opt,headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+sync.token,...(opt.body?{'Content-Type':'application/json'}:{})}});
+ if(res.status===401)throw new Error('GitHub refused the token. Check it has the gist permission and has not expired.');
+ if(!res.ok)throw new Error('GitHub answered '+res.status+'.');
+ return res.json();
+}
+async function findGist(){
+ for(let p=1;p<=10;p++){const L=await gh('/gists?per_page=100&page='+p);const g=L.find(x=>x.description===GIST_DESC&&x.files&&x.files[GIST_FILE]);if(g)return g.id;if(L.length<100)break}
+ const g=await gh('/gists',{method:'POST',body:JSON.stringify({description:GIST_DESC,public:false,files:{[GIST_FILE]:{content:JSON.stringify(payload())}}})});
+ return g.id;
+}
+async function syncNow(){
+ if(!sync.token||syncing){if(syncing)dirty=true;return}
+ syncing=true;dirty=false;syncMsg('Syncing…');
+ try{
+  if(!sync.gist){sync.gist=await findGist();saveSync()}
+  const g=await gh('/gists/'+sync.gist);const f=g.files&&g.files[GIST_FILE];
+  let remote={};if(f){const txt=f.truncated?await (await fetch(f.raw_url)).text():f.content;try{remote=JSON.parse(txt||'{}')}catch(e){}}
+  const before=JSON.stringify(payload());
+  mergeAll(remote);
+  const after=JSON.stringify(payload());
+  if(after!==JSON.stringify({app:'meal-clock',v:3,profile:remote.profile,entries:remote.entries,myFoods:remote.myFoods,myActs:remote.myActs,del:remote.del}))
+   await gh('/gists/'+sync.gist,{method:'PATCH',body:JSON.stringify({files:{[GIST_FILE]:{content:after}}})});
+  if(after!==before){quietSave();fillProfile(st.profile);fillLists();drawMine();render()}
+  sync.last=Date.now();saveSync();syncMsg();
+ }catch(e){
+  if(String(e.message).includes('404')){sync.gist='';saveSync()}
+  syncMsg('Sync failed: '+(e.message||e));
+ }finally{syncing=false;if(dirty)queueSync()}
+}
+function queueSync(){if(!sync.token)return;clearTimeout(syncT);syncT=setTimeout(syncNow,2500)}
+function syncMsg(m){
+ $('sState').textContent=m||(sync.token?(sync.last?'Synced at '+fmtT(sync.last):'Connected'):'Not connected: this device only.');
+ $('sOn').hidden=!!sync.token;$('sOff').hidden=!sync.token;
+}
+$('sConnect').addEventListener('click',async()=>{
+ const t=$('sTok').value.trim();if(!t){syncMsg('Paste a token first.');return}
+ sync={token:t,gist:'',last:0};saveSync();$('sTok').value='';syncMsg();await syncNow();
+});
+$('sNow').addEventListener('click',syncNow);
+$('sDisc').addEventListener('click',()=>{sync={token:'',gist:'',last:0};saveSync();syncMsg('Disconnected. Your data stays on this device and in the gist.')});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow()});
+setInterval(()=>{if(!document.hidden)syncNow()},5*60e3);
+
+loadLocal();fillProfile(st.profile);setUnits(imp,false);fillLists();drawMine();render();syncMsg();syncNow();
+$('store').textContent='Saved in this browser';
+setInterval(()=>{drawHero();drawSum()},15000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)drawHero()});
+
+}
+</script>
+</body>
+</html>
