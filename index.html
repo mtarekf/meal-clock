@@ -128,8 +128,8 @@ label[hidden]{display:none}
      <div class="meter"><span id="mLabel" class="sub">Today against your target</span><div class="bar" role="img" id="mBar"><i id="mFill" style="width:0"></i></div></div>
     </div>
     <p class="msg" id="hMsg"></p>
-    <div class="carry"><button type="button" class="small ghost" id="rBtn">Reset balance</button></div>
-    <div class="carry" id="rAsk" hidden><span>Set the balance to zero now? Banked or owed calories are cleared; the log stays. Best done in the morning before your first meal: by then last night's dinner is paid off, and no meal from today is left out.</span><button type="button" class="small" id="rYes">Reset</button><button type="button" class="small ghost" id="rNo">Cancel</button></div>
+    <div class="carry"><button type="button" class="small ghost" id="rBtn">Restart clock</button></div>
+    <div class="carry" id="rAsk" hidden><span>Restart the clock now? Your next meal becomes due now, and calories owed or banked from before are cleared. Your log stays. Best done in the morning before your first meal.</span><button type="button" class="small" id="rYes">Reset</button><button type="button" class="small ghost" id="rNo">Cancel</button></div>
    </div>
   </div>
  </div>
@@ -176,7 +176,7 @@ label[hidden]{display:none}
 <section class="band" id="days" style="padding-top:0">
  <div class="wrap">
   <h2>Daily summary</h2>
-  <p class="hint">Earned is your burn rate times the hours counted that day. Net = earned + exercise − eaten. The balance is where you stood at the end of the day; today's row runs up to now.</p>
+  <p class="hint">Earned is your burn rate times the hours counted that day. Net = earned + exercise − eaten; today's row runs up to now.</p>
   <div class="scroll" id="sumBox"></div>
  </div>
 </section>
@@ -254,7 +254,7 @@ label[hidden]{display:none}
     <p class="hint">Keeps this device and your others in step through a private gist in your GitHub account. Use the same token on each device. It syncs when you open the page, a few seconds after each change, and every 5 minutes. The token is stored in this browser only.</p>
    </div>
    <p class="hint">Your data, including your foods and activities, stays in this browser on this device. Export a backup now and then: sync copies a mistaken delete to every device, so a file is your safety copy. Import merges a backup in without doubling entries.</p>
-   <p class="hint">Resting rate uses the Mifflin–St Jeor equation, which needs age as well as sex, height and weight. The deficit assumes about 7,700 kcal per kg of fat (3,500 per lb). The clock spends your daily target evenly over 24 hours, sleep included: each meal pushes the next meal time later by its calories ÷ burn rate, and exercise pulls it earlier the same way. It is one running balance from midnight on the day you first saved your profile: it earns your burn rate every hour, day and night, so calories you don't eat carry over to later, and so does eating too much. Reset balance starts it again from zero. Meals and exercise logged before the start (or the last reset) don't count, and a changed target applies from the moment you save it; earlier hours keep the old one.</p>
+   <p class="hint">Resting rate uses the Mifflin–St Jeor equation, which needs age as well as sex, height and weight. The deficit assumes about 7,700 kcal per kg of fat (3,500 per lb). The clock spends your daily target evenly over 24 hours, sleep included: each meal pushes the next meal time later by its calories ÷ burn rate, and exercise pulls it earlier the same way. It is one running balance from midnight on the day you first saved your profile: it earns your burn rate every hour, day and night, so calories you don't eat carry over to later, and so does eating too much. Restart clock starts it again from zero. Meals and exercise logged before the start (or the last restart) don't count, and a changed target applies from the moment you save it; earlier hours keep the old one.</p>
   </form>
  </div>
 </section>
@@ -352,7 +352,7 @@ function drawHero(){
   $('fLeftL').textContent='kcal still to burn off';$('fLeft').textContent=n0(-bal);arc.style.strokeDashoffset=(578.05*(1-f)).toFixed(1);
  }
  const rem=allow-eat, since=new Date(start).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
- $('hMsg').textContent=(rem>=0?`${n0(rem)} kcal of today's target left. `:`${n0(-rem)} kcal over today's target. `)+`Balance counted since ${since}; it carries over from day to day.`;
+ $('hMsg').textContent=(rem>=0?`${n0(rem)} kcal of today's target left. `:`${n0(-rem)} kcal over today's target. `)+`Clock running since ${since}; unspent calories carry over from day to day.`;
 }
 
 // ---------- log ----------
@@ -403,9 +403,9 @@ function drawSum(){
   '<td>'+esc(r.now?'Today':new Date(r.d).toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'}))+'</td>'+
   '<td>'+esc(n0(r.eat))+'</td><td>'+esc(n0(r.ex))+'</td>'+
   '<td class="'+(r.earned==null?'muted':'')+'">'+esc(r.earned==null?'–':n0(r.earned))+'</td>'+
-  '<td class="'+cl(r.net)+'">'+esc(sg(r.net))+'</td><td class="'+(r.run==null?'muted':r.run>0.5?'pos':'')+'">'+esc(sg(r.run))+'</td></tr>').join('');
- box.innerHTML='<table class="stack"><thead><tr><th>Day</th><th>Eaten</th><th>Exercise</th><th>Earned</th><th>Net</th><th>Balance</th></tr></thead><tbody>'+body+'</tbody></table>'+
-  (cs>start?'<p class="hint">Balance reset on '+esc(new Date(cs).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))+'; days before it show –.</p>':'');
+  '<td class="'+cl(r.net)+'">'+esc(sg(r.net))+'</td></tr>').join('');
+ box.innerHTML='<table class="stack"><thead><tr><th>Day</th><th>Eaten</th><th>Exercise</th><th>Earned</th><th>Net</th></tr></thead><tbody>'+body+'</tbody></table>'+
+  (cs>start?'<p class="hint">Clock restarted on '+esc(new Date(cs).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))+'; earlier days show – for earned and net.</p>':'');
 }
 function render(){drawHero();drawSum();drawLog()}
 
@@ -583,7 +583,7 @@ $('tUndo').addEventListener('click',()=>{if(undo){if(undo.mine){st[undo.mine].pu
 $('rBtn').addEventListener('click',()=>{if(!st.profile)return;$('rAsk').hidden=false;$('rYes').focus()});
 $('rNo').addEventListener('click',()=>{$('rAsk').hidden=true});
 $('rYes').addEventListener('click',()=>{$('rAsk').hidden=true;undo={reset:st.profile.resetAt||0};
- putProfile({...st.profile,resetAt:Date.now()});showToast('Balance reset',true)});
+ putProfile({...st.profile,resetAt:Date.now()});showToast('Clock restarted',true)});
 
 // ---------- profile ----------
 const fields=['pSex','pAge','pH','pW','pLose','pWeeks','pAct'];

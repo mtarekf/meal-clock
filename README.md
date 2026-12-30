@@ -5,17 +5,17 @@ A single-page calorie tracker that tells you when to eat next.
 Live: https://mtarekf.github.io/meal-clock/
 
 - Profile and goal give a resting metabolic rate (Mifflin–St Jeor) and a daily calorie target.
-- The target is spent evenly over 24 hours: meals push the next meal time later, exercise pulls it earlier. Unspent calories carry over until you reset.
+- The target is spent evenly over 24 hours: meals push the next meal time later, exercise pulls it earlier. Unspent calories carry over until you restart the clock.
 
-### When to reset
+### When to restart the clock
 
-**Reset balance** sets the balance to zero at the moment you press it; your log is kept. Do it in the morning, before your first meal:
+**Restart clock** makes your next meal due now and clears calories owed or banked from before; your log is kept. Do it in the morning, before your first meal:
 
-- **Last night is settled.** Overnight hours pay off dinner first, so by morning the balance shows what you really owe or have banked. A reset clears exactly that.
-- **Nothing from today is lost.** Meals and exercise logged before a reset no longer count. Reset after breakfast and that breakfast becomes free calories.
-- **Days stay comparable.** Only the hours after a reset count, so a morning reset leaves that day nearly whole in the daily summary.
+- **Last night is settled.** Overnight hours pay off dinner first, so by morning the clock holds only what you really owe or have banked. A restart clears exactly that.
+- **Nothing from today is lost.** Meals and exercise logged before a restart no longer count. Restart after breakfast and that breakfast becomes free calories.
+- **Days stay comparable.** Only the hours after a restart count, so a morning restart leaves that day nearly whole in the daily summary.
 
-Resetting at midnight instead would forgive whatever part of dinner hadn't been paid off yet.
+Restarting at midnight instead would forgive whatever part of dinner hadn't been paid off yet.
 
 - Changing the profile applies the new target from the moment you save it; earlier hours keep the old one.
 - Built-in food list and exercise MET table, plus your own foods and activities.
@@ -71,7 +71,7 @@ Android: open the link in Chrome, then ⋮ → **Add to Home screen**, and conne
 | Resting rate | Mifflin–St Jeor: 10 × kg + 6.25 × cm − 5 × age, +5 (male) or −161 (female) |
 | Daily target | resting rate × activity factor − (kg to lose × 7,700 ÷ days) |
 | Burn rate | daily target ÷ 24, per hour, day and night |
-| Balance | burn rate × hours since start (or last reset) − meals + exercise |
+| Balance (internal) | burn rate × hours since start (or last restart) − meals + exercise |
 | Next meal | when the balance climbs back to zero; "Now" if it is already above zero |
 | Exercise | (MET − 1) × kg × hours: calories above resting only |
 
