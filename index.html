@@ -40,8 +40,16 @@ h2{font-size:clamp(24px,3vw,30px);font-weight:700;margin-bottom:12px}
 .bar i{display:block;height:100%;background:var(--ring)}
 .msg{font-size:15px;margin-top:8px}
 form{display:grid;gap:12px}
-.forms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
-@media(max-width:760px){.forms{grid-template-columns:minmax(0,1fr)}}
+.forms{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;max-width:760px}
+.back{justify-self:start;width:max-content;display:inline-flex;align-items:center;gap:6px;margin-bottom:16px;font-weight:600;color:var(--ink);text-decoration:none;border:1.5px solid var(--line);border-radius:999px;padding:8px 16px;min-height:44px}
+.back:hover{background:var(--card)}
+#homeNav .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+#homeNav a{display:block;text-decoration:none;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:16px 18px;min-height:44px}
+#homeNav a:hover{border-color:var(--ink)}
+#homeNav a b{display:block;font:700 20px/1.2 Outfit,Inter,sans-serif;margin-bottom:4px}
+#homeNav a span{color:var(--mute);font-size:14px}
+main>section.band{padding-top:clamp(20px,3vw,40px)!important}
+
 .panel{background:var(--card);border-radius:18px;padding:clamp(16px,2.5vw,24px)}
 label{display:grid;gap:4px;font-size:14px;font-weight:500;color:var(--mute)}
 input,select,textarea{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
@@ -117,7 +125,7 @@ h3{font-size:20px;font-weight:700;margin-bottom:8px}
 .items li .u{color:var(--mute);font-size:13px;flex:none}
 .mine input,.addrow input{padding:8px 10px}
 label[hidden]{display:none}
-.sync{margin-top:12px;background:var(--bg)}.sync #sTok{flex:1;min-width:200px}
+.sync #sTok{flex:1;min-width:200px}
 #sOn[hidden],#sOff[hidden]{display:none}
 .empty{padding:20px 0;color:var(--mute)}
 @media(prefers-reduced-motion:no-preference){#arc{transition:stroke-dashoffset .6s}}
@@ -155,9 +163,22 @@ label[hidden]{display:none}
  </div>
 </header>
 
+<nav id="homeNav" class="band" aria-label="Sections">
+ <div class="wrap tiles">
+  <a href="#meal"><b>Log a meal</b><span>Pick foods or type calories</span></a>
+  <a href="#exercise"><b>Log exercise</b><span>Pick activities or type calories</span></a>
+  <a href="#days"><b>Daily summary</b><span>Eaten, exercise, earned and net by day</span></a>
+  <a href="#history"><b>Log</b><span>Every entry: favorite, edit or delete</span></a>
+  <a href="#mine"><b>My foods and activities</b><span>Your saved items and their parts</span></a>
+  <a href="#profile"><b>Profile and goal</b><span>Your details, weight-loss goal and target</span></a>
+  <a href="#sync"><b>Sync and backups</b><span>Keep devices in step; save or load a backup</span></a>
+ </div>
+</nav>
+
 <main>
-<section class="band" id="log-it">
+<section class="band" id="meal">
  <div class="wrap forms">
+  <a class="back" href="#">← Home</a>
   <form id="mealF" class="panel">
    <h2>Log a meal</h2>
    <div class="row">
@@ -175,6 +196,12 @@ label[hidden]{display:none}
    <button id="mBtn" type="submit">Log meal</button>
    <p class="err" id="mErr"></p>
   </form>
+ </div>
+</section>
+
+<section class="band" id="exercise">
+ <div class="wrap forms">
+  <a class="back" href="#">← Home</a>
   <form id="exF" class="panel">
    <h2>Log exercise</h2>
    <div class="row">
@@ -196,23 +223,26 @@ label[hidden]{display:none}
  </div>
 </section>
 
-<section class="band" id="days" style="padding-top:0">
+<section class="band" id="days">
  <div class="wrap">
+  <a class="back" href="#">← Home</a>
   <h2>Daily summary</h2>
   <p class="hint">Earned is your burn rate times the hours counted that day. Net = earned + exercise − eaten; today's row runs up to now.</p>
   <div class="scroll" id="sumBox"></div>
  </div>
 </section>
 
-<section class="band" id="history" style="padding-top:0">
+<section class="band" id="history">
  <div class="wrap">
+  <a class="back" href="#">← Home</a>
   <h2>Log</h2>
   <div id="log"></div>
  </div>
 </section>
 
-<section class="band" id="mine" style="padding-top:0">
+<section class="band" id="mine">
  <div class="wrap">
+  <a class="back" href="#">← Home</a>
   <h2>My foods and activities</h2>
   <p class="hint">Yours show first in the food search and the activity list. Edit a value and it saves when you leave the box.</p>
   <div class="forms" style="margin-top:12px">
@@ -243,8 +273,9 @@ label[hidden]{display:none}
  </div>
 </section>
 
-<section class="band" id="profile" style="background:var(--card)">
+<section class="band" id="profile">
  <div class="wrap">
+  <a class="back" href="#">← Home</a>
   <div class="head"><h2>Your profile and goal</h2>
    <div class="seg" role="group" aria-label="Units"><button type="button" id="uM" aria-pressed="true">kg · cm</button><button type="button" id="uI" aria-pressed="false">lb · in</button></div>
   </div>
@@ -268,7 +299,15 @@ label[hidden]{display:none}
    <div class="out" id="pOut"></div>
    <p class="err" id="pWarn"></p>
    <div><button type="submit" id="pBtn">Save profile</button></div>
-   <div class="carry" style="margin-top:4px"><button type="button" class="ghost" id="bExp">Save backup</button><label class="ghost filebtn">Load backup<input id="bImp" type="file" accept=".json,application/json"></label><span class="hint" id="bMsg"></span></div>
+   <p class="hint">Resting rate uses the Mifflin–St Jeor equation, which needs age as well as sex, height and weight. The deficit assumes about 7,700 kcal per kg of fat (3,500 per lb). The clock spends your daily target evenly over 24 hours, sleep included: each meal pushes the next meal time later by its calories ÷ burn rate, and exercise pulls it earlier the same way. It is one running balance from midnight on the day you first saved your profile: it earns your burn rate every hour, day and night, so calories you don't eat carry over to later, and so does eating too much. Restart clock starts it again from zero. Meals and exercise logged before the start (or the last restart) don't count, and a changed target applies from the moment you save it; earlier hours keep the old one.</p>
+  </form>
+ </div>
+</section>
+
+<section class="band" id="sync">
+ <div class="wrap forms">
+  <a class="back" href="#">← Home</a>
+  <h2>Sync and backups</h2>
    <div class="panel sync">
     <h3>Sync between devices</h3>
     <p class="hint" id="sState">Not connected: this device only.</p>
@@ -276,9 +315,11 @@ label[hidden]{display:none}
     <div id="sOff" class="carry" hidden><button type="button" class="small" id="sNow">Sync now</button><button type="button" class="small ghost" id="sDisc">Disconnect</button></div>
     <p class="hint">Keeps this device and your others in step through a private gist in your GitHub account. Use the same or different tokens across devices, from the same GitHub account. It syncs when you open the page, a few seconds after each change, and every 5 minutes. The token is stored in this browser only.</p>
    </div>
+  <div class="panel">
+   <h3>Backups</h3>
+   <div class="carry" style="margin-top:4px"><button type="button" class="ghost" id="bExp">Save backup</button><label class="ghost filebtn">Load backup<input id="bImp" type="file" accept=".json,application/json"></label><span class="hint" id="bMsg"></span></div>
    <p class="hint">Your data, including your foods and activities, stays in this browser on this device. Save a backup now and then: sync copies a mistaken delete to every device, so a file is your safety copy. Load merges a backup in without doubling entries.</p>
-   <p class="hint">Resting rate uses the Mifflin–St Jeor equation, which needs age as well as sex, height and weight. The deficit assumes about 7,700 kcal per kg of fat (3,500 per lb). The clock spends your daily target evenly over 24 hours, sleep included: each meal pushes the next meal time later by its calories ÷ burn rate, and exercise pulls it earlier the same way. It is one running balance from midnight on the day you first saved your profile: it earns your burn rate every hour, day and night, so calories you don't eat carry over to later, and so does eating too much. Restart clock starts it again from zero. Meals and exercise logged before the start (or the last restart) don't count, and a changed target applies from the moment you save it; earlier hours keep the old one.</p>
-  </form>
+  </div>
  </div>
 </section>
 <p class="hint" style="max-width:60rem;margin:1.5rem auto 2.5rem;padding:0 1rem;text-align:center">Meal clock gives estimates, not medical advice. Calorie needs vary from person to person, and food and exercise values are typical figures. Talk to a doctor before a large or fast weight-loss plan, and if you are pregnant, under 18, or have a medical condition or a history of eating disorders. <a href="https://github.com/mtarekf/meal-clock">Source and setup</a></p>
@@ -353,7 +394,7 @@ function drawHero(){
  const eat=todays.filter(e=>e.kind==='meal').reduce((s,e)=>s+e.kcal,0), ex=todays.filter(e=>e.kind==='ex').reduce((s,e)=>s+e.kcal,0);
  $('fEat').textContent=n0(eat); $('fEx').textContent=n0(ex);
  if(!tl){
-  $('cLabel').textContent='Set up first';$('cTime').textContent='–';$('cIn').textContent='Fill in your profile below';
+  $('cLabel').textContent='Set up first';$('cTime').textContent='–';$('cIn').textContent='Open Profile and goal below';
   $('fLeft').textContent='–';$('fRate').textContent='–';arc.style.strokeDashoffset=578.05;$('mFill').style.width='0';
   $('hMsg').textContent='';return;
  }
@@ -802,6 +843,16 @@ setInterval(()=>{if(!document.hidden)syncNow()},5*60e3);
 
 function descLabel(){$('mDescL').textContent=$('mSave').checked?'Description (needed as the food\'s name)':'Description (optional)';$('xDescL').textContent=$('xSave').checked?'Description (needed as the activity\'s name)':'Description (optional)'}
 $('mSave').addEventListener('change',descLabel);$('xSave').addEventListener('change',descLabel);descLabel();
+// pages: home (clock + links) or one section, chosen by the address's #part
+const PAGES=['meal','exercise','days','history','mine','profile','sync'];
+function route(){
+ const p=location.hash.slice(1), page=PAGES.includes(p)?p:'';
+ $('top').hidden=!!page;$('homeNav').hidden=!!page;
+ for(const sec of document.querySelectorAll('main>section'))sec.hidden=sec.id!==page;
+ document.title=page?document.querySelector('#'+page+' h2').textContent+' · Meal clock':'Meal clock';
+ window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);route();
 loadLocal();fillProfile(st.profile);setUnits(imp,false);fillLists();drawMine();render();syncMsg();syncNow();
 drawStore();
 setInterval(()=>{drawHero();drawSum()},15000);

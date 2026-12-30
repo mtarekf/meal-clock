@@ -43,8 +43,8 @@ Anyone can use it: open https://mtarekf.github.io/meal-clock/ and fill in your p
 ### 2. First device (the one that has your data)
 
 1. Open https://mtarekf.github.io/meal-clock/
-2. Fill in **Your profile and goal** and click **Save profile**, if you haven't already.
-3. Under **Sync between devices**, paste the token and click **Connect**.
+2. On the home screen, open **Profile and goal**, fill it in and click **Save profile**, if you haven't already.
+3. Back on the home screen, open **Sync and backups**, paste the token and click **Connect**.
    This creates a private gist called "Meal clock sync" in your GitHub account and uploads your data.
 
 ### 3. iPhone
@@ -52,7 +52,7 @@ Anyone can use it: open https://mtarekf.github.io/meal-clock/ and fill in your p
 1. Open https://mtarekf.github.io/meal-clock/ in **Safari**.
 2. Tap **Share → Add to Home Screen**, then always open Meal clock from that icon.
    The Home Screen app keeps its own data, separate from Safari tabs, and iOS doesn't clear it after 7 days the way it can for websites.
-3. Paste a token under **Sync between devices** and click **Connect**, **before** entering anything.
+3. Open **Sync and backups**, paste a token and click **Connect**, **before** entering anything.
    Your profile and log download from the gist. (Saving a profile on the new device first would make it the newer one and replace the other device's.)
 
 Android: open the link in Chrome, then ⋮ → **Add to Home screen**, and connect the same way.
@@ -63,7 +63,7 @@ Android: open the link in Chrome, then ⋮ → **Add to Home screen**, and conne
 - Use the same or different tokens across devices, from the same GitHub account.
 - The token is stored only in each device's browser. **Disconnect** removes it from that device; the data stays on the device and in the gist.
 - When the token expires, sync shows an error: create a new token (step 1) and connect again on each device.
-- **Save backup** now and then. Sync isn't a backup: a mistaken delete reaches every device. **Load backup** merges a file back in without doubling entries.
+- **Save backup** (on **Sync and backups**) now and then. Sync isn't a backup: a mistaken delete reaches every device. **Load backup** merges a file back in without doubling entries.
 
 ## How it works
 
