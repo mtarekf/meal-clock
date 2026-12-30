@@ -403,7 +403,7 @@ function drawSum(){
   '<td>'+esc(r.now?'Today':new Date(r.d).toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'}))+'</td>'+
   '<td>'+esc(n0(r.eat))+'</td><td>'+esc(n0(r.ex))+'</td>'+
   '<td class="'+(r.earned==null?'muted':'')+'">'+esc(r.earned==null?'–':n0(r.earned))+'</td>'+
-  '<td class="'+cl(r.net)+'">'+esc(sg(r.net))+'</td><td class="'+cl(r.run)+'">'+esc(sg(r.run))+'</td></tr>').join('');
+  '<td class="'+cl(r.net)+'">'+esc(sg(r.net))+'</td><td class="'+(r.run==null?'muted':r.run>0.5?'pos':'')+'">'+esc(sg(r.run))+'</td></tr>').join('');
  box.innerHTML='<table class="stack"><thead><tr><th>Day</th><th>Eaten</th><th>Exercise</th><th>Earned</th><th>Net</th><th>Balance</th></tr></thead><tbody>'+body+'</tbody></table>'+
   (cs>start?'<p class="hint">Balance reset on '+esc(new Date(cs).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))+'; days before it show –.</p>':'');
 }
