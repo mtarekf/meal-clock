@@ -70,7 +70,7 @@ li.e .acts{grid-column:2/-1;display:flex;gap:8px;flex-wrap:wrap}
 #toast button{background:var(--bg);color:var(--ink)}
 #toast[hidden]{display:none}
 .head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
-#store{font-size:14px;opacity:.85}
+#store{font-size:14px;opacity:.85;display:flex;flex-direction:column;align-items:flex-end;gap:2px}
 .carry{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:15px}
 .carry[hidden]{display:none}
 #top button.ghost{color:var(--heroInk);border-color:currentColor}
@@ -563,7 +563,7 @@ function importData(d,takeProfile){
 }
 $('bImp').addEventListener('change',async e=>{
  const f=e.target.files[0];if(!f)return;
- try{const r=importData(JSON.parse(await f.text()),true);$('bMsg').textContent='Imported '+r.n+' entries, '+st.myFoods.length+' of my foods and '+st.myActs.length+' of my activities.'}
+ try{const r=importData(JSON.parse(await f.text()),true);try{localStorage.setItem('mealclock.lastImport',String(Date.now()))}catch(e){}drawStore();$('bMsg').textContent='Imported '+r.n+' entries, '+st.myFoods.length+' of my foods and '+st.myActs.length+' of my activities.'}
  catch(err){$('bMsg').textContent='That file is not a Meal clock backup.'}
  e.target.value='';
 });
@@ -686,7 +686,13 @@ async function syncNow(){
  }finally{syncing=false;if(dirty)queueSync()}
 }
 function queueSync(){if(!sync.token)return;clearTimeout(syncT);syncT=setTimeout(syncNow,2500)}
+function drawStore(){
+ const f=ms=>ms?new Date(ms).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'never';
+ let li=0;try{li=+localStorage.getItem('mealclock.lastImport')||0}catch(e){}
+ $('store').replaceChildren(...['Last online sync: '+(sync.token?f(sync.last):'not connected'),'Last local import: '+f(li)].map(t=>{const d=document.createElement('span');d.textContent=t;return d}));
+}
 function syncMsg(m){
+ drawStore();
  $('sState').textContent=m||(sync.token?(sync.last?'Synced at '+fmtT(sync.last):'Connected'):'Not connected: this device only.');
  $('sOn').hidden=!!sync.token;$('sOff').hidden=!sync.token;
 }
@@ -700,7 +706,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow()}
 setInterval(()=>{if(!document.hidden)syncNow()},5*60e3);
 
 loadLocal();fillProfile(st.profile);setUnits(imp,false);fillLists();drawMine();render();syncMsg();syncNow();
-$('store').textContent='Saved in this browser';
+drawStore();
 setInterval(()=>{drawHero();drawSum()},15000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)drawHero()});
 
