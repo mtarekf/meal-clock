@@ -541,13 +541,13 @@ for(const [box,get,draw] of [['fItems',()=>picked,()=>drawPicked()],['aItems',()
   L[+i.dataset.q]=p.food?foodItem(p.food.n,p.food.p,p.food.k,v):actItem(p.act.n,p.act.r,Math.round(v));draw()});
 $('fAdd').addEventListener('click',()=>{
  const f=findFood($('fSearch').value), q=+$('fQty').value||1;$('mErr').textContent='';
- if(!f){$('mErr').textContent='Pick a food from the list, or type the calories below.';return}
+ if(!f){$('mErr').textContent='Not in the list. Type the calories below to log it as a new food (the name becomes the description).';return}
  if(f[4]&&f[4].length)picked.push(...f[4].map(c=>fromSaved(c,q)));else picked.push(foodItem(f[0],f[1],f[2],q));
  $('fSearch').value='';$('fQty').value='1';drawPicked();$('fSearch').focus();
 });
 $('aAdd').addEventListener('click',()=>{
  const a=findAct($('aSearch').value), min=+$('xMin').value||0;$('xErr').textContent='';
- if(!a){$('xErr').textContent='Pick an activity from the list, or type the calories below.';return}
+ if(!a){$('xErr').textContent='Not in the list. Type the calories below to log it as a new activity (the name becomes the description).';return}
  if(a.items&&a.items.length){const tot=a.items.reduce((s,c)=>s+(c.min||0),0);aPicked.push(...a.items.map(c=>fromSaved(c,min>0&&tot>0?min/tot:1)));$('aSearch').value='';$('xMin').value='';drawAPicked();return}
  if(!(min>0)){$('xErr').textContent='Enter the minutes for '+a.name+'.';$('xMin').focus();return}
  const k=actRate(a);if(k==null){$('xErr').textContent='Save your profile first so your weight is known, or type the calories below.';return}
@@ -560,7 +560,8 @@ $('aItems').addEventListener('click',e=>{const b=e.target.closest('button[data-i
 // ---------- forms ----------
 $('mealF').addEventListener('submit',async ev=>{
  ev.preventDefault();$('mErr').textContent='';
- if($('fSearch').value.trim())$('fAdd').click();
+ const fq=$('fSearch').value.trim();
+ if(fq){if(findFood(fq))$('fAdd').click();else if($('mKcal').value){if(!$('mDesc').value.trim())$('mDesc').value=fq;$('fSearch').value=''}else{$('mErr').textContent='"'+fq+'" isn\'t in the list. Type its calories below to log it as a new food.';return}}
  const typed=$('mKcal').value, t=parseWhen($('mWhen').value);
  const sum=picked.reduce((a,p)=>a+p.kcal,0);
  if(!typed&&!picked.length){$('mErr').textContent='Add foods from the list or type the calories.';return}
@@ -574,7 +575,8 @@ $('mealF').addEventListener('submit',async ev=>{
 });
 $('exF').addEventListener('submit',async ev=>{
  ev.preventDefault();$('xErr').textContent='';
- if($('aSearch').value.trim()){$('aAdd').click();if($('xErr').textContent)return}
+ const aq=$('aSearch').value.trim();
+ if(aq){if(findAct(aq)){$('aAdd').click();if($('xErr').textContent)return}else if($('xKcal').value){if(!$('xDesc').value.trim())$('xDesc').value=aq;$('aSearch').value=''}else{$('xErr').textContent='"'+aq+'" isn\'t in the list. Type its calories below to log it as a new activity.';return}}
  const typed=$('xKcal').value, t=parseWhen($('xWhen').value);
  if(!typed&&!aPicked.length){$('xErr').textContent='Add activities from the list or type the calories.';return}
  const sum=aPicked.reduce((a,p)=>a+p.kcal,0), mins=aPicked.length?aPicked.reduce((a,p)=>a+p.min,0):(+$('xMin').value||0);
