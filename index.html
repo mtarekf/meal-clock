@@ -227,7 +227,7 @@ label[hidden]{display:none}
  <div class="wrap">
   <a class="back" href="#">← Home</a>
   <h2>Daily summary</h2>
-  <p class="hint">Earned is your burn rate times the hours counted that day. Net = earned + exercise − eaten; today's row runs up to now. Expected change is the weight the day's actual deficit would lose (or gain), measured against your maintenance burn at 7,700 kcal per kg (3,500 per lb): a day with Net 0 is right on your planned pace.</p>
+  <p class="hint">Earned is your burn rate times the hours of that day; today's row runs up to now. Net = earned + exercise − eaten. Expected change = −(Net + planned deficit) ÷ 7,700 kcal per kg (3,500 per lb): a day with Net 0 is right on your planned pace. Restarting the clock doesn't change this table.</p>
   <div class="scroll" id="sumBox"></div>
  </div>
 </section>
@@ -465,14 +465,13 @@ function drawSum(){
   const nx=dayStart(new Date(d+36*H)), de=st.entries.filter(e=>e.t>=d&&e.t<nx);
   const sum=(a,k)=>a.filter(e=>e.kind===k).reduce((s,e)=>s+e.kcal,0);
   const eat=sum(de,'meal'), ex=sum(de,'ex');
+  // full days from the first profile day on; a clock restart doesn't change this table
   let net=null, earn=null, chg=null;
-  if(nx>start){const from=Math.max(d,start), to=Math.min(nx,now), in_=de.filter(e=>e.t>=from&&e.t<to);
-   chg=-(maintained(from,to)+sum(in_,'ex')-sum(in_,'meal'))/7700}
-  if(nx>cs){
-   const from=Math.max(d,cs), to=Math.min(nx,now);
+  if(nx>start){
+   const from=Math.max(d,start), to=Math.min(nx,now), in_=de.filter(e=>e.t>=from&&e.t<to);
    earn=earned(from,to);
-   const ce=de.filter(e=>e.t>=cs);
-   net=earn+sum(ce,'ex')-sum(ce,'meal');
+   net=earn+sum(in_,'ex')-sum(in_,'meal');
+   chg=-(net+maintained(from,to)-earn)/7700;  // planned deficit for the same hours = maintenance - earned
    run+=net;
   }
   rows.push({d,eat,ex,earned:earn,net,chg,run:net==null?null:run,now:d===dayStart()});
@@ -490,7 +489,7 @@ function drawSum(){
   '<td class="'+cl(r.net)+'">'+esc(sg(r.net))+'</td><td class="'+wc(r.chg)+'">'+esc(wf(r.chg))+'</td></tr>').join('');
  box.innerHTML='<table class="stack"><thead><tr><th>Day</th><th>Eaten</th><th>Exercise</th><th>Earned</th><th>Net</th><th>Expected change</th></tr></thead><tbody>'+body+'</tbody></table>'+
   '<p class="hint">Expected change since '+esc(new Date(start).toLocaleDateString([],{month:'short',day:'numeric'}))+': <b>'+esc(wf(total))+'</b></p>'+
-  (cs>start?'<p class="hint">Clock restarted on '+esc(new Date(cs).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))+'; earlier days show – for earned and net.</p>':'');
+  '';
 }
 function render(){drawHero();drawSum();drawLog()}
 
