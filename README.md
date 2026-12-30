@@ -28,7 +28,7 @@ Restarting at midnight instead would forgive whatever part of dinner hadn't been
 Anyone can use it: open https://mtarekf.github.io/meal-clock/ and fill in your profile and goal.
 
 - **Your data is yours.** It is saved only in your browser. Nobody else, including the author, can see it.
-- **One device:** nothing else to set up. On a phone, add it to your Home Screen (Safari: Share → Add to Home Screen; Chrome: ⋮ → Add to Home screen) and open it from there. Export a backup now and then; clearing browser data deletes your log.
+- **One device:** nothing else to set up. On a phone, add it to your Home Screen (Safari: Share → Add to Home Screen; Chrome: ⋮ → Add to Home screen) and open it from there. Save a backup now and then; clearing browser data deletes your log.
 - **Several devices:** you need your own GitHub account. Follow the setup below with your own token; it creates a secret gist in your account.
 - **Your own copy:** the code is MIT licensed (see LICENSE). Fork the repository and turn on GitHub Pages to run your own copy.
 
@@ -63,7 +63,7 @@ Android: open the link in Chrome, then ⋮ → **Add to Home screen**, and conne
 - Use the same or different tokens across devices, from the same GitHub account.
 - The token is stored only in each device's browser. **Disconnect** removes it from that device; the data stays on the device and in the gist.
 - When the token expires, sync shows an error: create a new token (step 1) and connect again on each device.
-- **Export backup** now and then. Sync isn't a backup: a mistaken delete reaches every device. **Import backup** merges a file back in without doubling entries.
+- **Save backup** now and then. Sync isn't a backup: a mistaken delete reaches every device. **Load backup** merges a file back in without doubling entries.
 
 ## How it works
 
