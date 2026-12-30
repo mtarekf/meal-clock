@@ -97,7 +97,6 @@ h3{font-size:20px;font-weight:700;margin-bottom:8px}
 .mine li.hint{display:block;border:0}
 .mine input,.addrow input{padding:8px 10px}
 label[hidden]{display:none}
-.paste{display:grid;gap:8px;margin-top:8px}.paste[hidden]{display:none}
 .sync{margin-top:12px;background:var(--bg)}.sync #sTok{flex:1;min-width:200px}
 #sOn[hidden],#sOff[hidden]{display:none}
 .empty{padding:20px 0;color:var(--mute)}
@@ -246,8 +245,7 @@ label[hidden]{display:none}
    <div class="out" id="pOut"></div>
    <p class="err" id="pWarn"></p>
    <div><button type="submit" id="pBtn">Save profile</button></div>
-   <div class="carry" style="margin-top:4px"><button type="button" class="ghost" id="bExp">Export backup</button><label class="ghost filebtn">Import backup<input id="bImp" type="file" accept=".json,application/json"></label><button type="button" class="ghost" id="bPaste">Paste backup</button><span class="hint" id="bMsg"></span></div>
-   <div id="pasteBox" class="paste" hidden><label>Paste the text from Copy backup in the claude.ai version<textarea id="pasteT" rows="4"></textarea></label><div><button type="button" id="pasteGo">Add to my log</button></div></div>
+   <div class="carry" style="margin-top:4px"><button type="button" class="ghost" id="bExp">Export backup</button><label class="ghost filebtn">Import backup<input id="bImp" type="file" accept=".json,application/json"></label><span class="hint" id="bMsg"></span></div>
    <div class="panel sync">
     <h3>Sync between devices</h3>
     <p class="hint" id="sState">Not connected: this device only.</p>
@@ -255,7 +253,7 @@ label[hidden]{display:none}
     <div id="sOff" class="carry" hidden><button type="button" class="small" id="sNow">Sync now</button><button type="button" class="small ghost" id="sDisc">Disconnect</button></div>
     <p class="hint">Keeps this device and your others in step through a private gist in your GitHub account. Use the same token on each device. It syncs when you open the page, a few seconds after each change, and every 5 minutes. The token is stored in this browser only.</p>
    </div>
-   <p class="hint">Your data, including your foods and activities, stays in this browser on this device. Export a backup now and then, and import it to move to another device or browser. Paste backup adds entries copied from the claude.ai version; entries already here are not doubled.</p>
+   <p class="hint">Your data, including your foods and activities, stays in this browser on this device. Export a backup now and then: sync copies a mistaken delete to every device, so a file is your safety copy. Import merges a backup in without doubling entries.</p>
    <p class="hint">Resting rate uses the Mifflin–St Jeor equation, which needs age as well as sex, height and weight. The deficit assumes about 7,700 kcal per kg of fat (3,500 per lb). The clock spends your daily target evenly over 24 hours, sleep included: each meal pushes the next meal time later by its calories ÷ burn rate, and exercise pulls it earlier the same way. It is one running balance from midnight on the day you first saved your profile: it earns your burn rate every hour, day and night, so calories you don't eat carry over to later, and so does eating too much. Reset balance starts it again from zero. Meals and exercise logged before the start (or the last reset) don't count, and a changed target applies from the moment you save it; earlier hours keep the old one.</p>
   </form>
  </div>
@@ -551,7 +549,7 @@ $('bExp').addEventListener('click',()=>{
  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
  $('bMsg').textContent='Backup saved to your downloads.';
 });
-// d: parsed backup. Entries and my lists merge by id; the profile is replaced only from a file backup, or if there is none here.
+// d: parsed backup. Entries and my lists merge by id; takeProfile replaces the profile (otherwise only if there is none here).
 function importData(d,takeProfile){
  if(!d||!Array.isArray(d.entries))throw 0;
  const ok=d.entries.filter(x=>x&&typeof x.id==='string'&&(x.kind==='meal'||x.kind==='ex')&&isFinite(x.t)&&isFinite(x.kcal)).map(x=>{const{local,...y}=x;return y});
@@ -567,12 +565,6 @@ $('bImp').addEventListener('change',async e=>{
  try{const r=importData(JSON.parse(await f.text()),true);$('bMsg').textContent='Imported '+r.n+' entries, '+st.myFoods.length+' of my foods and '+st.myActs.length+' of my activities.'}
  catch(err){$('bMsg').textContent='That file is not a Meal clock backup.'}
  e.target.value='';
-});
-$('bPaste').addEventListener('click',()=>{$('pasteBox').hidden=!$('pasteBox').hidden;if(!$('pasteBox').hidden)$('pasteT').focus()});
-$('pasteGo').addEventListener('click',()=>{
- try{const r=importData(JSON.parse($('pasteT').value),false);$('pasteT').value='';$('pasteBox').hidden=true;
-  $('bMsg').textContent='Added '+r.added+' new entries ('+(r.n-r.added)+' were already here).'}
- catch(err){$('bMsg').textContent='That text is not a Meal clock backup. Copy it again with Copy backup.'}
 });
 
 $('log').addEventListener('click',ev=>{

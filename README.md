@@ -2,9 +2,55 @@
 
 A single-page calorie tracker that tells you when to eat next.
 
+Live: https://mtarekf.github.io/meal-clock/
+
 - Profile and goal give a resting metabolic rate (Mifflin–St Jeor) and a daily calorie target.
 - The target is spent evenly over 24 hours: meals push the next meal time later, exercise pulls it earlier. Unspent calories carry over until you reset.
+- Changing the profile applies the new target from the moment you save it; earlier hours keep the old one.
 - Built-in food list and exercise MET table, plus your own foods and activities.
-- Data stays in your browser. Optional sync between devices through a private GitHub Gist (token with the gist permission).
+- Data stays in your browser. Optional sync between devices through a private GitHub Gist.
 
-Open `index.html` in a browser, or use the GitHub Pages site.
+## Setup
+
+### 1. Create a GitHub token for sync
+
+1. Open https://github.com/settings/tokens/new?scopes=gist&description=Meal%20clock (a classic token, with only the **gist** permission ticked).
+2. Pick an expiry and click **Generate token**.
+3. Copy the token. GitHub shows it only once, so keep it somewhere safe, such as a password manager.
+
+### 2. First device (the one that has your data)
+
+1. Open https://mtarekf.github.io/meal-clock/
+2. Fill in **Your profile and goal** and click **Save profile**, if you haven't already.
+3. Under **Sync between devices**, paste the token and click **Connect**.
+   This creates a private gist called "Meal clock sync" in your GitHub account and uploads your data.
+
+### 3. iPhone
+
+1. Open https://mtarekf.github.io/meal-clock/ in **Safari**.
+2. Tap **Share → Add to Home Screen**, then always open Meal clock from that icon.
+   The Home Screen app keeps its own data, separate from Safari tabs, and iOS doesn't clear it after 7 days the way it can for websites.
+3. Paste the same token under **Sync between devices** and click **Connect**, **before** entering anything.
+   Your profile and log download from the gist. (Saving a profile on the new device first would make it the newer one and replace the other device's.)
+
+Android: open the link in Chrome, then ⋮ → **Add to Home screen**, and connect the same way.
+
+### After setup
+
+- Sync runs when you open the page, a few seconds after each change, and every 5 minutes. **Sync now** forces it.
+- The token is stored only in each device's browser. **Disconnect** removes it from that device; the data stays on the device and in the gist.
+- When the token expires, sync shows an error: create a new token (step 1) and connect again on each device.
+- **Export backup** now and then. Sync isn't a backup: a mistaken delete reaches every device. **Import backup** merges a file back in without doubling entries.
+
+## How it works
+
+| Item | Rule |
+|---|---|
+| Resting rate | Mifflin–St Jeor: 10 × kg + 6.25 × cm − 5 × age, +5 (male) or −161 (female) |
+| Daily target | resting rate × activity factor − (kg to lose × 7,700 ÷ days) |
+| Burn rate | daily target ÷ 24, per hour, day and night |
+| Balance | burn rate × hours since start (or last reset) − meals + exercise |
+| Next meal | when the balance climbs back to zero; "Now" if it is already above zero |
+| Exercise | (MET − 1) × kg × hours: calories above resting only |
+
+Changes are made in `index.html`; pushing to `main` redeploys the site.
