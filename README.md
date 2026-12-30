@@ -1,4 +1,4 @@
-# Meal clock
+# Meal Clock
 
 A single-page calorie tracker that tells you when to eat next.
 
@@ -21,7 +21,7 @@ Restarting at midnight instead would forgive whatever part of dinner hadn't been
 - Built-in food list and exercise MET table, plus your own foods and activities.
 - Data stays in your browser. Optional sync between devices through a private GitHub Gist.
 
-> Meal clock gives estimates, not medical advice. Calorie needs vary from person to person, and food and exercise values are typical figures. Talk to a doctor before a large or fast weight-loss plan, and if you are pregnant, under 18, or have a medical condition or a history of eating disorders.
+> Meal Clock gives estimates, not medical advice. Calorie needs vary from person to person, and food and exercise values are typical figures. Talk to a doctor before a large or fast weight-loss plan, and if you are pregnant, under 18, or have a medical condition or a history of eating disorders.
 
 ## Use it yourself
 
@@ -50,7 +50,7 @@ Anyone can use it: open https://mtarekf.github.io/meal-clock/ and fill in your p
 ### 3. iPhone
 
 1. Open https://mtarekf.github.io/meal-clock/ in **Safari**.
-2. Tap **Share → Add to Home Screen**, then always open Meal clock from that icon.
+2. Tap **Share → Add to Home Screen**, then always open Meal Clock from that icon.
    The Home Screen app keeps its own data, separate from Safari tabs, and iOS doesn't clear it after 7 days the way it can for websites.
 3. From the menu (☰), open **Sync and backups**, paste a token and click **Connect**, **before** entering anything.
    Your profile and log download from the gist. (Saving a profile on the new device first would make it the newer one and replace the other device's.)

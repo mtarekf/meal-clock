@@ -1,6 +1,6 @@
 {
-  "name": "Meal clock",
-  "short_name": "Meal clock",
+  "name": "Meal Clock",
+  "short_name": "Meal Clock",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

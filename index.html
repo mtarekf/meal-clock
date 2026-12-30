@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Meal clock</title>
+<title>Meal Clock</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="apple-mobile-web-app-title" content="Meal clock">
+<meta name="apple-mobile-web-app-title" content="Meal Clock">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -148,7 +148,7 @@ label[hidden]{display:none}
 </head>
 <body>
 <aside id="side" aria-label="Pages">
- <div class="sname">Meal clock</div>
+ <div class="sname">Meal Clock</div>
  <a href="#" data-p="">Home</a>
  <a href="#meal" data-p="meal">Log a meal</a>
  <a href="#exercise" data-p="exercise">Log an exercise</a>
@@ -161,7 +161,7 @@ label[hidden]{display:none}
 <div id="scrim" hidden></div>
 <header id="top" class="band">
  <div class="wrap">
-  <div class="head"><div class="ttl"><button type="button" class="menuBtn" aria-label="Menu" aria-controls="side" aria-expanded="false">☰</button><h1>Meal clock</h1></div><span id="store">Loading…</span></div>
+  <div class="head"><div class="ttl"><button type="button" class="menuBtn" aria-label="Menu" aria-controls="side" aria-expanded="false">☰</button><h1>Meal Clock</h1></div><span id="store">Loading…</span></div>
   <div class="hero">
    <div class="clock">
     <svg viewBox="0 0 220 220" aria-hidden="true">
@@ -337,7 +337,7 @@ label[hidden]{display:none}
   </div>
  </div>
 </section>
-<p class="hint" style="max-width:60rem;margin:1.5rem auto 2.5rem;padding:0 1rem;text-align:center">Meal clock gives estimates, not medical advice. Calorie needs vary from person to person, and food and exercise values are typical figures. Talk to a doctor before a large or fast weight-loss plan, and if you are pregnant, under 18, or have a medical condition or a history of eating disorders. <a href="https://github.com/mtarekf/meal-clock">Source and setup</a></p>
+<p class="hint" style="max-width:60rem;margin:1.5rem auto 2.5rem;padding:0 1rem;text-align:center">Meal Clock gives estimates, not medical advice. Calorie needs vary from person to person, and food and exercise values are typical figures. Talk to a doctor before a large or fast weight-loss plan, and if you are pregnant, under 18, or have a medical condition or a history of eating disorders. <a href="https://github.com/mtarekf/meal-clock">Source and setup</a></p>
 </main>
 <div id="toast" hidden><span id="tMsg"></span><button type="button" class="small" id="tUndo">Undo</button></div>
 
@@ -719,7 +719,7 @@ function importData(d,takeProfile){
 $('bImp').addEventListener('change',async e=>{
  const f=e.target.files[0];if(!f)return;
  try{const r=importData(JSON.parse(await f.text()),true);$('bMsg').textContent='Loaded '+r.n+' entries, '+st.myFoods.length+' of my foods and '+st.myActs.length+' of my activities.'}
- catch(err){$('bMsg').textContent='That file is not a Meal clock backup.'}
+ catch(err){$('bMsg').textContent='That file is not a Meal Clock backup.'}
  e.target.value='';
 });
 
@@ -884,7 +884,7 @@ function route(){
  const p=location.hash.slice(1), page=PAGES.includes(p)?p:'';
  $('top').hidden=!!page;
  for(const sec of document.querySelectorAll('main>section'))sec.hidden=sec.id!==page;
- document.title=page?document.querySelector('#'+page+' h2').textContent+' · Meal clock':'Meal clock';
+ document.title=page?document.querySelector('#'+page+' h2').textContent+' · Meal Clock':'Meal Clock';
  for(const a of document.querySelectorAll('#side a'))a.toggleAttribute('aria-current',a.dataset.p===page),a.dataset.p===page&&a.setAttribute('aria-current','page');
  menu(false);
  window.scrollTo(0,0);
