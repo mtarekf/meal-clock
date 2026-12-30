@@ -43,8 +43,8 @@ Anyone can use it: open https://mtarekf.github.io/meal-clock/ and fill in your p
 ### 2. First device (the one that has your data)
 
 1. Open https://mtarekf.github.io/meal-clock/
-2. On the home screen, open **Profile and goal**, fill it in and click **Save profile**, if you haven't already.
-3. Back on the home screen, open **Sync and backups**, paste the token and click **Connect**.
+2. From the menu (☰, or the sidebar on a wide screen), open **Profile and goal**, fill it in and click **Save profile**, if you haven't already.
+3. From the menu, open **Sync and backups**, paste the token and click **Connect**.
    This creates a private gist called "Meal clock sync" in your GitHub account and uploads your data.
 
 ### 3. iPhone
@@ -52,7 +52,7 @@ Anyone can use it: open https://mtarekf.github.io/meal-clock/ and fill in your p
 1. Open https://mtarekf.github.io/meal-clock/ in **Safari**.
 2. Tap **Share → Add to Home Screen**, then always open Meal clock from that icon.
    The Home Screen app keeps its own data, separate from Safari tabs, and iOS doesn't clear it after 7 days the way it can for websites.
-3. Open **Sync and backups**, paste a token and click **Connect**, **before** entering anything.
+3. From the menu (☰), open **Sync and backups**, paste a token and click **Connect**, **before** entering anything.
    Your profile and log download from the gist. (Saving a profile on the new device first would make it the newer one and replace the other device's.)
 
 Android: open the link in Chrome, then ⋮ → **Add to Home screen**, and connect the same way.
