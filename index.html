@@ -106,6 +106,9 @@ h3{font-size:20px;font-weight:700;margin-bottom:8px}
 .mine li>input[data-f=name],.addrow>input:first-child{grid-column:1/-1}
 #myA li{grid-template-columns:minmax(0,1fr) auto}
 .mine li.hint{display:block;border:0}
+.mine li>.comp{grid-column:1/-1;color:var(--mute);font-size:13px;line-height:1.4}
+.items li .q{width:76px;min-height:36px;padding:6px 8px;flex:none}
+.items li .u{color:var(--mute);font-size:13px;flex:none}
 .mine input,.addrow input{padding:8px 10px}
 label[hidden]{display:none}
 .sync{margin-top:12px;background:var(--bg)}.sync #sTok{flex:1;min-width:200px}
@@ -386,7 +389,7 @@ function drawLog(){
    <span class="d">${esc(e.desc||(e.kind==='ex'?'Exercise':'Meal'))}${sub?`<small>${esc(sub)}</small>`:''}</span>
    <span class="k">${e.kind==='ex'?'−':'+'}${n0(e.kcal)}</span>`;
   if(editing===e.id)html+=`<div class="edit"><label>Calories<input id="eK" type="number" min="0" value="${esc(Math.round(e.kcal))}"></label><label>When<input id="eT" type="datetime-local" value="${esc(localInput(e.t))}"></label><label>Description<input id="eD" value="${esc(e.desc)}"></label><div style="display:flex;gap:8px"><button type="button" class="small" data-a="save">Save</button><button type="button" class="small ghost" data-a="cancel">Cancel</button></div></div>`;
-  else html+=`<span class="acts"><button type="button" class="small ghost" data-a="edit">Edit</button><button type="button" class="small ghost" data-a="del">Delete</button></span>`;
+  else html+=`<span class="acts"><button type="button" class="small ghost" data-a="dup">Duplicate</button><button type="button" class="small ghost" data-a="edit">Edit</button><button type="button" class="small ghost" data-a="del">Delete</button></span>`;
   html+='</li>';
  }
  box.innerHTML=html+'</ul>';
@@ -475,8 +478,8 @@ const ACTS=[
 // or a MET value; either way the rate follows your current weight
 const myRate=a=>{const w=st.profile?.kg;return a.met>1&&w>0?(a.met-1)*w:a.kg>0&&w>0?(+a.kph||0)*w/a.kg:(+a.kph||0)};
 const foodLabel=f=>f[0]+' ('+f[1]+', '+Math.round(f[2])+' kcal)';
-const allFoods=()=>[...st.myFoods.map(f=>[f.name,f.portion||'1 serving',+f.kcal||0,true]),...FOODS];
-const allActs=()=>[...st.myActs.map(a=>({name:a.name,kph:myRate(a),mine:true})),...ACTS.map(a=>({name:a[0],met:a[1]}))];
+const allFoods=()=>[...st.myFoods.map(f=>[f.name,f.portion||'1 serving',+f.kcal||0,true,f.items]),...FOODS];
+const allActs=()=>[...st.myActs.map(a=>({name:a.name,kph:myRate(a),mine:true,items:a.items})),...ACTS.map(a=>({name:a[0],met:a[1]}))];
 const actRate=a=>a.mine?a.kph:(st.profile?.kg>0?(a.met-1)*st.profile.kg:null);
 function fillLists(){for(const d of drops)if(!$(d.drop).hidden)d.show()}
 function findIn(L,name,label,q){q=q.trim().toLowerCase();if(!q)return null;
@@ -506,24 +509,46 @@ function makeDrop(c){
 }
 makeDrop({inp:'fSearch',drop:'fDrop',add:'fAdd',list:allFoods,name:f=>f[0],label:foodLabel,mine:f=>!!f[3],mineTitle:'My foods',right:f=>f[1]+' · '+n0(f[2])+' kcal'});
 makeDrop({inp:'aSearch',drop:'aDrop',add:'aAdd',list:allActs,name:a=>a.name,label:a=>a.name,mine:a=>!!a.mine,mineTitle:'My activities',right:a=>{const k=actRate(a);return k==null?'MET '+a.met:n0(k)+' kcal/h'}});
+// a component: food {name,kcal,food:{n,p,k},q} (k = kcal per portion, q = portions);
+// activity {name,kcal,act:{n,r},min} (r = kcal per hour); older ones are just {name,kcal}
+const foodItem=(n,p,k,q)=>({name:(q===1?'':q+' × ')+n+' ('+p+')',kcal:k*q,food:{n,p,k},q});
+const actNow=n=>{const a=allActs().find(x=>x.name.toLowerCase()===String(n).toLowerCase()&&!x.items);return a?actRate(a):null};
+const actItem=(n,r,min)=>({name:min+' min '+n,kcal:r*min/60,act:{n,r},min});
+function fromSaved(c,scale=1){
+ if(c.food)return foodItem(c.food.n,c.food.p,c.food.k,+(c.q*scale).toFixed(2));
+ if(c.act){const r=actNow(c.act.n)??c.act.r;return actItem(c.act.n,r,Math.round(c.min*scale))}
+ const m=/^(?:([\d.]+) × )?(.*) \((.*)\)$/.exec(c.name||'');
+ if(m){const q=m[1]?+m[1]:1,f=allFoods().find(x=>x[0]===m[2]&&x[1]===m[3]);if(f)return foodItem(f[0],f[1],c.kcal/q,+(q*scale).toFixed(2))}
+ const a=/^(\d+) min (.*)$/.exec(c.name||'');
+ if(a){const r=actNow(a[2]);if(r!=null)return actItem(a[2],r,Math.round(+a[1]*scale))}
+ return {name:c.name,kcal:c.kcal*scale};
+}
+const keepItems=L=>L.map(p=>JSON.parse(JSON.stringify(p)));
 function drawItems(list,box,kcalBox){
- $(box).innerHTML=list.map((p,i)=>'<li><span>'+esc(p.name)+'</span><b>'+esc(n0(p.kcal))+'</b><button type="button" class="small ghost" data-i="'+i+'">Remove</button></li>').join('');
+ $(box).innerHTML=list.map((p,i)=>{
+  const base=p.food?p.food.n+' ('+p.food.p+')':p.act?p.act.n:p.name;
+  const q=p.food?'<input class="q" type="number" min="0" step="0.25" inputmode="decimal" aria-label="Portions" data-q="'+i+'" value="'+esc(p.q)+'"><span class="u">portions</span>':p.act?'<input class="q" type="number" min="1" step="1" inputmode="numeric" aria-label="Minutes" data-q="'+i+'" value="'+esc(p.min)+'"><span class="u">min</span>':'';
+  return '<li><span>'+esc(base)+'</span>'+q+'<b>'+esc(n0(p.kcal))+'</b><button type="button" class="small ghost" data-i="'+i+'">Remove</button></li>'}).join('');
  $(kcalBox).placeholder=list.length?n0(list.reduce((a,p)=>a+p.kcal,0)):'';
 }
 let picked=[], aPicked=[];
 const drawPicked=()=>drawItems(picked,'fItems','mKcal'), drawAPicked=()=>drawItems(aPicked,'aItems','xKcal');
+for(const [box,get,draw] of [['fItems',()=>picked,()=>drawPicked()],['aItems',()=>aPicked,()=>drawAPicked()]])
+ $(box).addEventListener('change',e=>{const i=e.target.closest('input[data-q]');if(!i)return;const L=get(),p=L[+i.dataset.q];if(!p)return;const v=Math.max(0,+i.value||0);
+  L[+i.dataset.q]=p.food?foodItem(p.food.n,p.food.p,p.food.k,v):actItem(p.act.n,p.act.r,Math.round(v));draw()});
 $('fAdd').addEventListener('click',()=>{
  const f=findFood($('fSearch').value), q=+$('fQty').value||1;$('mErr').textContent='';
  if(!f){$('mErr').textContent='Pick a food from the list, or type the calories below.';return}
- picked.push({name:(q===1?'':q+' × ')+f[0]+' ('+f[1]+')',kcal:f[2]*q});
+ if(f[4]&&f[4].length)picked.push(...f[4].map(c=>fromSaved(c,q)));else picked.push(foodItem(f[0],f[1],f[2],q));
  $('fSearch').value='';$('fQty').value='1';drawPicked();$('fSearch').focus();
 });
 $('aAdd').addEventListener('click',()=>{
  const a=findAct($('aSearch').value), min=+$('xMin').value||0;$('xErr').textContent='';
  if(!a){$('xErr').textContent='Pick an activity from the list, or type the calories below.';return}
+ if(a.items&&a.items.length){const tot=a.items.reduce((s,c)=>s+(c.min||0),0);aPicked.push(...a.items.map(c=>fromSaved(c,min>0&&tot>0?min/tot:1)));$('aSearch').value='';$('xMin').value='';drawAPicked();return}
  if(!(min>0)){$('xErr').textContent='Enter the minutes for '+a.name+'.';$('xMin').focus();return}
  const k=actRate(a);if(k==null){$('xErr').textContent='Save your profile first so your weight is known, or type the calories below.';return}
- aPicked.push({name:min+' min '+a.name,min,kcal:k*min/60});
+ aPicked.push(actItem(a.name,k,min));
  $('aSearch').value='';$('xMin').value='';drawAPicked();
 });
 $('fItems').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b){picked.splice(+b.dataset.i,1);drawPicked()}});
@@ -536,12 +561,12 @@ $('mealF').addEventListener('submit',async ev=>{
  const typed=$('mKcal').value, t=parseWhen($('mWhen').value);
  const sum=picked.reduce((a,p)=>a+p.kcal,0);
  if(!typed&&!picked.length){$('mErr').textContent='Add foods from the list or type the calories.';return}
- const kcal=typed?+typed:sum, items=typed?[]:picked.map(p=>({name:p.name,kcal:p.kcal}));
+ const kcal=typed?+typed:sum, items=keepItems(picked);
  const own=$('mDesc').value.trim(), keep=$('mSave').checked;
  if(keep&&!own){$('mErr').textContent='Give it a name in Description to save it as your food.';$('mDesc').focus();return}
  const desc=own||(picked.length?picked.map(p=>p.name.replace(/ \(.*\)$/,'')).join(', '):'Meal');
  await putEntry({id:newId(),kind:'meal',desc,kcal,items,est:!typed,t});
- if(keep){saveMine('myFoods',{id:newId(),name:own,portion:'1 serving',kcal:Math.round(kcal)});showToast('Logged and saved to my foods',false)}
+ if(keep){saveMine('myFoods',{id:newId(),name:own,portion:'1 serving',kcal:Math.round(kcal),items:picked.length?keepItems(picked):undefined});showToast('Logged and saved to my foods',false)}
  picked=[];drawPicked();$('mDesc').value='';$('mKcal').value='';$('mWhen').value='';$('mSave').checked=false;descLabel();
 });
 $('exF').addEventListener('submit',async ev=>{
@@ -553,12 +578,12 @@ $('exF').addEventListener('submit',async ev=>{
  const own=$('xDesc').value.trim(), keep=$('xSave').checked;
  if(keep&&!own){$('xErr').textContent='Give it a name in Description to save it as your activity.';$('xDesc').focus();return}
  if(keep&&!(mins>0)){$('xErr').textContent='Enter the minutes so the rate per hour can be saved.';$('xMin').focus();return}
- const kcal=typed?+typed:sum, items=typed?[]:aPicked.map(p=>({name:p.name,kcal:p.kcal}));
+ const kcal=typed?+typed:sum, items=keepItems(aPicked);
  const desc=own||(aPicked.length?aPicked.map(p=>p.name).join(', '):'Exercise');
  await putEntry({id:newId(),kind:'ex',desc,min:mins,kcal,items,est:!typed,t});
  if(keep){
   const kph=Math.round(kcal/mins*60), ex=st.myActs.find(x=>x.name.toLowerCase()===own.toLowerCase());
-  const kg=st.profile?.kg>0?st.profile.kg:undefined;saveMine('myActs',ex?{...ex,kph,kg,met:undefined}:{id:newId(),name:own,kph,kg});showToast(ex?'Logged and updated in my activities':'Logged and saved to my activities',false);
+  const kg=st.profile?.kg>0?st.profile.kg:undefined;const comps=aPicked.length?keepItems(aPicked):undefined;saveMine('myActs',ex?{...ex,kph,kg,met:undefined,items:comps}:{id:newId(),name:own,kph,kg,items:comps});showToast(ex?'Logged and updated in my activities':'Logged and saved to my activities',false);
  }
  aPicked=[];drawAPicked();$('xMin').value='';$('xKcal').value='';$('xWhen').value='';$('xDesc').value='';$('xSave').checked=false;descLabel();
 });
@@ -567,13 +592,15 @@ $('exF').addEventListener('submit',async ev=>{
 function saveMine(k,item){item={...item,u:Date.now()};delete st.del[item.id];const L=st[k],i=L.findIndex(x=>x.id===item.id);if(i>=0)L[i]=item;else L.push(item);L.sort((a,b)=>a.name.localeCompare(b.name));saveLocal();fillLists();drawMine()}
 function drawMine(){
  const f=st.myFoods,a=st.myActs;
- $('myF').innerHTML=f.length?f.map(x=>'<li data-k="myFoods" data-id="'+esc(x.id)+'"><input aria-label="Name" data-f="name" value="'+esc(x.name)+'"><input aria-label="Portion" data-f="portion" value="'+esc(x.portion)+'"><input aria-label="Calories" data-f="kcal" type="number" min="0" value="'+esc(x.kcal)+'"><button type="button" class="small ghost" data-del>Delete</button></li>').join(''):'<li class="hint">None yet.</li>';
- $('myA').innerHTML=a.length?a.map(x=>'<li data-k="myActs" data-id="'+esc(x.id)+'"><input aria-label="Name" data-f="name" value="'+esc(x.name)+'"><input aria-label="Calories per hour" data-f="kph" type="number" min="0" value="'+esc(Math.round(myRate(x)))+'"><button type="button" class="small ghost" data-del>Delete</button></li>').join(''):'<li class="hint">None yet.</li>';
+ const comp=x=>x.items&&x.items.length?'<small class="comp">'+esc(x.items.map(c=>c.name+' '+n0(c.kcal)).join(' · '))+'</small>':'';
+ $('myF').innerHTML=f.length?f.map(x=>'<li data-k="myFoods" data-id="'+esc(x.id)+'"><input aria-label="Name" data-f="name" value="'+esc(x.name)+'"><input aria-label="Portion" data-f="portion" value="'+esc(x.portion)+'"><input aria-label="Calories" data-f="kcal" type="number" min="0" value="'+esc(x.kcal)+'"><button type="button" class="small ghost" data-del>Delete</button>'+comp(x)+'</li>').join(''):'<li class="hint">None yet.</li>';
+ $('myA').innerHTML=a.length?a.map(x=>'<li data-k="myActs" data-id="'+esc(x.id)+'"><input aria-label="Name" data-f="name" value="'+esc(x.name)+'"><input aria-label="Calories per hour" data-f="kph" type="number" min="0" value="'+esc(Math.round(myRate(x)))+'"><button type="button" class="small ghost" data-del>Delete</button>'+comp(x)+'</li>').join(''):'<li class="hint">None yet.</li>';
 }
 for(const id of ['myF','myA']){
  $(id).addEventListener('change',e=>{const i=e.target.closest('input[data-f]');if(!i)return;const li=i.closest('li'),L=st[li.dataset.k],x=L.find(y=>y.id===li.dataset.id);if(!x)return;
   const f=i.dataset.f;x[f]=i.type==='number'?Math.max(0,+i.value||0):i.value.trim()||x[f];
   if(f==='kph'){x.kg=st.profile?.kg>0?st.profile.kg:undefined;delete x.met}
+  if(f==='kph'||f==='kcal'){if(x.items){delete x.items;drawMine()}}
   x.u=Date.now();saveLocal();fillLists()});
  $(id).addEventListener('click',e=>{if(!e.target.closest('[data-del]'))return;const li=e.target.closest('li'),k=li.dataset.k,x=st[k].find(y=>y.id===li.dataset.id);if(!x)return;
   st[k]=st[k].filter(y=>y!==x);st.del[x.id]=Date.now();saveLocal();fillLists();drawMine();undo={mine:k,item:x};showToast('Deleted '+x.name,true)});
@@ -620,8 +647,28 @@ $('log').addEventListener('click',ev=>{
  else if(a==='cancel'){editing=null;drawLog()}
  else if(a==='save'){const k=+$('eK').value;if(!(k>=0))return;editing=null;
   putEntry({...e,kcal:k,t:parseWhen($('eT').value),desc:$('eD').value.trim(),est:k===Math.round(e.kcal)?e.est:false,items:k===Math.round(e.kcal)?e.items:[]})}
+ else if(a==='dup')duplicate(e);
  else if(a==='del'){undo={...e};dropEntry(id);showToast(`Deleted ${e.kind==='ex'?'exercise':'meal'}`,true)}
 });
+// copy a logged meal or session into its form, components editable, time = now
+function duplicate(e){
+ const comps=(e.items||[]).map(c=>fromSaved(c));
+ if(e.kind==='meal'){
+  picked=comps;drawPicked();
+  const auto=comps.map(p=>p.name.replace(/ \(.*\)$/,'')).join(', ');
+  $('mDesc').value=e.desc&&e.desc!==auto&&e.desc!=='Meal'?e.desc:'';$('mKcal').value=comps.length?'':Math.round(e.kcal);$('mWhen').value='';$('mSave').checked=false;descLabel();
+  $('mealF').scrollIntoView({behavior:'smooth',block:'start'});
+ }else{
+  let L=comps;
+  if(!L.length&&e.min){const r=actNow(e.desc);if(r!=null)L=[actItem(e.desc,r,e.min)]}
+  aPicked=L;drawAPicked();
+  const auto=L.map(p=>p.name).join(', ');
+  $('xDesc').value=e.desc&&e.desc!==auto&&e.desc!=='Exercise'&&!(L.length===1&&L[0].act&&L[0].act.n===e.desc)?e.desc:'';
+  $('xKcal').value=L.length?'':Math.round(e.kcal);$('xMin').value=L.length?'':(e.min||'');$('xWhen').value='';$('xSave').checked=false;descLabel();
+  $('exF').scrollIntoView({behavior:'smooth',block:'start'});
+ }
+ showToast('Copied to the form: change it, then log it',false);
+}
 $('tUndo').addEventListener('click',()=>{if(undo){if(undo.mine){st[undo.mine].push({...undo.item,u:Date.now()});delete st.del[undo.item.id];saveLocal();fillLists();drawMine()}else if('reset' in undo)putProfile({...st.profile,resetAt:undo.reset});else putEntry(undo);undo=null}$('toast').hidden=true});
 
 $('rBtn').addEventListener('click',()=>{if(!st.profile)return;$('rAsk').hidden=false;$('rYes').focus()});
