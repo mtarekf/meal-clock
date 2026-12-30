@@ -6,6 +6,17 @@ Live: https://mtarekf.github.io/meal-clock/
 
 - Profile and goal give a resting metabolic rate (Mifflin–St Jeor) and a daily calorie target.
 - The target is spent evenly over 24 hours: meals push the next meal time later, exercise pulls it earlier. Unspent calories carry over until you reset.
+
+### When to reset
+
+**Reset balance** sets the balance to zero at the moment you press it; your log is kept. Do it in the morning, before your first meal:
+
+- **Last night is settled.** Overnight hours pay off dinner first, so by morning the balance shows what you really owe or have banked. A reset clears exactly that.
+- **Nothing from today is lost.** Meals and exercise logged before a reset no longer count. Reset after breakfast and that breakfast becomes free calories.
+- **Days stay comparable.** Only the hours after a reset count, so a morning reset leaves that day nearly whole in the daily summary.
+
+Resetting at midnight instead would forgive whatever part of dinner hadn't been paid off yet.
+
 - Changing the profile applies the new target from the moment you save it; earlier hours keep the old one.
 - Built-in food list and exercise MET table, plus your own foods and activities.
 - Data stays in your browser. Optional sync between devices through a private GitHub Gist.
