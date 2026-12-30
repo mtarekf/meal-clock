@@ -49,6 +49,7 @@ h2{font-size:clamp(24px,3vw,30px);font-weight:700;margin-bottom:12px}
 @media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
 .clock{position:relative;max-width:360px;width:100%;justify-self:center}
 .clock svg{width:100%;height:auto;display:block}
+.clock .mid .setup{color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .clock .mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:18%}
 .big{font-family:Outfit,sans-serif;font-weight:800;font-size:clamp(40px,8vw,64px);line-height:1}
 .sub{font-size:16px;opacity:.85}
@@ -409,7 +410,7 @@ function drawHero(){
  const eat=todays.filter(e=>e.kind==='meal').reduce((s,e)=>s+e.kcal,0), ex=todays.filter(e=>e.kind==='ex').reduce((s,e)=>s+e.kcal,0);
  $('fEat').textContent=n0(eat); $('fEx').textContent=n0(ex);
  if(!tl){
-  $('cLabel').textContent='Set up first';$('cTime').textContent='–';$('cIn').textContent='Open Profile and goal below';
+  $('cLabel').textContent='No profile yet';$('cTime').textContent='–';$('cIn').innerHTML='<a href="#profile" class="setup">Set up your profile</a>';
   $('fLeft').textContent='–';$('fRate').textContent='–';arc.style.strokeDashoffset=578.05;$('mFill').style.width='0';
   $('hMsg').textContent='';return;
  }
