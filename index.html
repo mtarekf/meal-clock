@@ -242,7 +242,9 @@ label[hidden]{display:none}
 <section class="band" id="days">
  <div class="wrap">
   <div class="pagebar"><button type="button" class="menuBtn" aria-label="Menu" aria-controls="side" aria-expanded="false">☰</button><a class="back" href="#" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 10L4 15l5 5"/><path d="M4 15h10.5a5.5 5.5 0 0 0 0-11H11"/></svg></a></div>
-  <h2>Daily summary</h2>
+  <div class="head"><h2>Daily summary</h2>
+   <div class="seg" role="group" aria-label="Weight unit"><button type="button" id="sKg" aria-pressed="true">kg</button><button type="button" id="sLb" aria-pressed="false">lb</button></div>
+  </div>
   <p class="hint">Earned is your burn rate times the hours of that day; today's row runs up to now. Net = earned + exercise − eaten. Expected change = −(Net + planned deficit) ÷ 7,700 kcal per kg (3,500 per lb): a day with Net 0 is right on your planned pace. Restarting the clock doesn't change this table.</p>
   <div class="scroll" id="sumBox"></div>
  </div>
@@ -348,10 +350,10 @@ const $=i=>document.getElementById(i);
 const H=3600e3, KG=0.45359237, IN=2.54;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS='mealclock.v1';
-let st={profile:null,entries:[],myFoods:[],myActs:[],del:{}}, imp=false, db=null, base=null, sample=null, editing=null, undo=null, toastT=0;
+let st={profile:null,entries:[],myFoods:[],myActs:[],del:{}}, imp=false, sumImp=null, db=null, base=null, sample=null, editing=null, undo=null, toastT=0;
 
-function loadLocal(){try{const s=JSON.parse(localStorage.getItem(LS)||'null');if(s){st.profile=s.profile||null;st.entries=s.entries||[];st.myFoods=s.myFoods||[];st.myActs=s.myActs||[];st.del=s.del||{};imp=!!s.imp}}catch(e){}}
-function quietSave(){try{localStorage.setItem(LS,JSON.stringify({profile:st.profile,entries:st.entries,myFoods:st.myFoods,myActs:st.myActs,del:st.del,imp}))}catch(e){}}
+function loadLocal(){try{const s=JSON.parse(localStorage.getItem(LS)||'null');if(s){st.profile=s.profile||null;st.entries=s.entries||[];st.myFoods=s.myFoods||[];st.myActs=s.myActs||[];st.del=s.del||{};imp=!!s.imp;sumImp=typeof s.sumImp==='boolean'?s.sumImp:null}}catch(e){}}
+function quietSave(){try{localStorage.setItem(LS,JSON.stringify({profile:st.profile,entries:st.entries,myFoods:st.myFoods,myActs:st.myActs,del:st.del,imp,sumImp}))}catch(e){}}
 function saveLocal(){quietSave();if(typeof queueSync==='function')queueSync()}
 
 // ---------- maths ----------
@@ -473,6 +475,7 @@ function maintained(a,b){
 }
 function drawSum(){
  const box=$('sumBox'), c=calc(st.profile), now=Date.now();
+ $('sKg').setAttribute('aria-pressed',!(sumImp??imp));$('sLb').setAttribute('aria-pressed',!!(sumImp??imp));
  if(!c||c.rate<=0){box.innerHTML='<p class="empty">Save your profile to see a day-by-day summary.</p>';return}
  const start=dayStart(new Date(st.profile.start||st.profile.saved||now)), cs=st.profile.resetAt||start;
  const first=Math.min(start,...st.entries.map(e=>e.t));
@@ -494,7 +497,8 @@ function drawSum(){
  }
  const sg=x=>x==null?'–':(x>0.5?'+':x<-0.5?'−':'')+n0(Math.abs(x));
  const cl=x=>x==null?'muted':x>0.5?'pos':x<-0.5?'neg':'';
- const u=imp?'lb':'kg', wv=kg=>imp?kg/KG:kg;
+ // weight unit of this table: its own kg/lb switch (sumImp), the profile's unit until it is used
+ const si=sumImp??imp, u=si?'lb':'kg', wv=kg=>si?kg/KG:kg;
  const wf=kg=>{if(kg==null)return '–';const v=wv(kg);return (v<=-0.005?'−':v>=0.005?'+':'')+Math.abs(v).toFixed(2)+' '+u};
  const wc=kg=>kg==null?'muted':kg<=-0.00227?'pos':kg>=0.00227?'neg':'';
  const total=rows.reduce((a,r)=>a+(r.chg||0),0);
@@ -789,6 +793,7 @@ function setUnits(i,convert=true){
  $('lH').firstChild.textContent=`Height (${i?'in':'cm'})`;$('lW').firstChild.textContent=`Weight (${i?'lb':'kg'})`;$('lL').firstChild.textContent=`Lose (${i?'lb':'kg'})`;
  drawCalc();
 }
+$('sKg').addEventListener('click',()=>{sumImp=false;quietSave();drawSum()});$('sLb').addEventListener('click',()=>{sumImp=true;quietSave();drawSum()});
 $('uM').addEventListener('click',()=>setUnits(false));$('uI').addEventListener('click',()=>setUnits(true));
 fields.forEach(id=>$(id).addEventListener('input',drawCalc));
 $('profF').addEventListener('submit',ev=>{
