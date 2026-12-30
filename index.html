@@ -151,7 +151,7 @@ label[hidden]{display:none}
    <div><button type="button" class="ghost" id="fAdd">Add food</button></div>
    <datalist id="foods"></datalist>
    <ul id="fItems" class="items"></ul>
-   <label>Description (optional)<input id="mDesc" placeholder="e.g. lunch at work"></label>
+   <label><span id="mDescL">Description (optional)</span><input id="mDesc" placeholder="e.g. lunch at work"></label>
    <div class="row">
     <label>Calories (blank = sum of foods)<input id="mKcal" type="number" inputmode="numeric" min="0" step="1"></label>
     <label>When (blank = now)<input id="mWhen" type="datetime-local"></label>
@@ -504,7 +504,7 @@ $('mealF').addEventListener('submit',async ev=>{
  const desc=own||(picked.length?picked.map(p=>p.name.replace(/ \(.*\)$/,'')).join(', '):'Meal');
  await putEntry({id:newId(),kind:'meal',desc,kcal,items,est:!typed,t});
  if(keep){saveMine('myFoods',{id:newId(),name:own,portion:'1 serving',kcal:Math.round(kcal)});showToast('Logged and saved to my foods',false)}
- picked=[];drawPicked();$('mDesc').value='';$('mKcal').value='';$('mWhen').value='';$('mSave').checked=false;
+ picked=[];drawPicked();$('mDesc').value='';$('mKcal').value='';$('mWhen').value='';$('mSave').checked=false;descLabel();
 });
 $('exF').addEventListener('submit',async ev=>{
  ev.preventDefault();$('xErr').textContent='';
@@ -709,6 +709,8 @@ $('sDisc').addEventListener('click',()=>{sync={token:'',gist:'',last:0};saveSync
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow()});
 setInterval(()=>{if(!document.hidden)syncNow()},5*60e3);
 
+function descLabel(){$('mDescL').textContent=$('mSave').checked?'Description (needed as the food\'s name)':'Description (optional)'}
+$('mSave').addEventListener('change',descLabel);descLabel();
 loadLocal();fillProfile(st.profile);setUnits(imp,false);fillLists();drawMine();render();syncMsg();syncNow();
 drawStore();
 setInterval(()=>{drawHero();drawSum()},15000);
