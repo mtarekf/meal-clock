@@ -10,7 +10,18 @@ Live: https://mtarekf.github.io/meal-clock/
 - Built-in food list and exercise MET table, plus your own foods and activities.
 - Data stays in your browser. Optional sync between devices through a private GitHub Gist.
 
-## Setup
+> Meal clock gives estimates, not medical advice. Calorie needs vary from person to person, and food and exercise values are typical figures. Talk to a doctor before a large or fast weight-loss plan, and if you are pregnant, under 18, or have a medical condition or a history of eating disorders.
+
+## Use it yourself
+
+Anyone can use it: open https://mtarekf.github.io/meal-clock/ and fill in your profile and goal.
+
+- **Your data is yours.** It is saved only in your browser. Nobody else, including the author, can see it.
+- **One device:** nothing else to set up. On a phone, add it to your Home Screen (Safari: Share → Add to Home Screen; Chrome: ⋮ → Add to Home screen) and open it from there. Export a backup now and then; clearing browser data deletes your log.
+- **Several devices:** you need your own GitHub account. Follow the setup below with your own token; it creates a secret gist in your account.
+- **Your own copy:** the code is MIT licensed (see LICENSE). Fork the repository and turn on GitHub Pages to run your own copy.
+
+## Setup (sync between devices)
 
 ### 1. Create a GitHub token for sync
 
