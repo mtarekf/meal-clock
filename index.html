@@ -227,7 +227,7 @@ label[hidden]{display:none}
      <input id="naM" aria-label="Or MET value" type="number" min="1" step="0.1" inputmode="decimal" placeholder="or MET">
      <button type="submit" class="small">Add</button>
     </form>
-    <p class="hint">Calories per hour above resting. Or give a MET value and it works it out from your weight.</p>
+    <p class="hint">Calories per hour above resting, at your current weight. Or give a MET value and it works it out from your weight. Either way the rate follows your weight when you update your profile.</p>
     <p class="err" id="naE"></p>
    </div>
   </div>
@@ -471,10 +471,12 @@ const ACTS=[
 ];
 
 // ---------- built-in + my lists ----------
-// my foods: {id,name,portion,kcal}; my activities: {id,name,kph} (kcal per hour above resting)
+// my foods: {id,name,portion,kcal}; my activities: {id,name,kph,kg?,met?}: kcal per hour above resting at weight kg,
+// or a MET value; either way the rate follows your current weight
+const myRate=a=>{const w=st.profile?.kg;return a.met>1&&w>0?(a.met-1)*w:a.kg>0&&w>0?(+a.kph||0)*w/a.kg:(+a.kph||0)};
 const foodLabel=f=>f[0]+' ('+f[1]+', '+Math.round(f[2])+' kcal)';
 const allFoods=()=>[...st.myFoods.map(f=>[f.name,f.portion||'1 serving',+f.kcal||0,true]),...FOODS];
-const allActs=()=>[...st.myActs.map(a=>({name:a.name,kph:+a.kph||0,mine:true})),...ACTS.map(a=>({name:a[0],met:a[1]}))];
+const allActs=()=>[...st.myActs.map(a=>({name:a.name,kph:myRate(a),mine:true})),...ACTS.map(a=>({name:a[0],met:a[1]}))];
 const actRate=a=>a.mine?a.kph:(st.profile?.kg>0?(a.met-1)*st.profile.kg:null);
 function fillLists(){for(const d of drops)if(!$(d.drop).hidden)d.show()}
 function findIn(L,name,label,q){q=q.trim().toLowerCase();if(!q)return null;
@@ -556,7 +558,7 @@ $('exF').addEventListener('submit',async ev=>{
  await putEntry({id:newId(),kind:'ex',desc,min:mins,kcal,items,est:!typed,t});
  if(keep){
   const kph=Math.round(kcal/mins*60), ex=st.myActs.find(x=>x.name.toLowerCase()===own.toLowerCase());
-  saveMine('myActs',ex?{...ex,kph}:{id:newId(),name:own,kph});showToast(ex?'Logged and updated in my activities':'Logged and saved to my activities',false);
+  const kg=st.profile?.kg>0?st.profile.kg:undefined;saveMine('myActs',ex?{...ex,kph,kg,met:undefined}:{id:newId(),name:own,kph,kg});showToast(ex?'Logged and updated in my activities':'Logged and saved to my activities',false);
  }
  aPicked=[];drawAPicked();$('xMin').value='';$('xKcal').value='';$('xWhen').value='';$('xDesc').value='';$('xSave').checked=false;descLabel();
 });
@@ -566,11 +568,13 @@ function saveMine(k,item){item={...item,u:Date.now()};delete st.del[item.id];con
 function drawMine(){
  const f=st.myFoods,a=st.myActs;
  $('myF').innerHTML=f.length?f.map(x=>'<li data-k="myFoods" data-id="'+esc(x.id)+'"><input aria-label="Name" data-f="name" value="'+esc(x.name)+'"><input aria-label="Portion" data-f="portion" value="'+esc(x.portion)+'"><input aria-label="Calories" data-f="kcal" type="number" min="0" value="'+esc(x.kcal)+'"><button type="button" class="small ghost" data-del>Delete</button></li>').join(''):'<li class="hint">None yet.</li>';
- $('myA').innerHTML=a.length?a.map(x=>'<li data-k="myActs" data-id="'+esc(x.id)+'"><input aria-label="Name" data-f="name" value="'+esc(x.name)+'"><input aria-label="Calories per hour" data-f="kph" type="number" min="0" value="'+esc(x.kph)+'"><button type="button" class="small ghost" data-del>Delete</button></li>').join(''):'<li class="hint">None yet.</li>';
+ $('myA').innerHTML=a.length?a.map(x=>'<li data-k="myActs" data-id="'+esc(x.id)+'"><input aria-label="Name" data-f="name" value="'+esc(x.name)+'"><input aria-label="Calories per hour" data-f="kph" type="number" min="0" value="'+esc(Math.round(myRate(x)))+'"><button type="button" class="small ghost" data-del>Delete</button></li>').join(''):'<li class="hint">None yet.</li>';
 }
 for(const id of ['myF','myA']){
  $(id).addEventListener('change',e=>{const i=e.target.closest('input[data-f]');if(!i)return;const li=i.closest('li'),L=st[li.dataset.k],x=L.find(y=>y.id===li.dataset.id);if(!x)return;
-  const f=i.dataset.f;x[f]=i.type==='number'?Math.max(0,+i.value||0):i.value.trim()||x[f];x.u=Date.now();saveLocal();fillLists()});
+  const f=i.dataset.f;x[f]=i.type==='number'?Math.max(0,+i.value||0):i.value.trim()||x[f];
+  if(f==='kph'){x.kg=st.profile?.kg>0?st.profile.kg:undefined;delete x.met}
+  x.u=Date.now();saveLocal();fillLists()});
  $(id).addEventListener('click',e=>{if(!e.target.closest('[data-del]'))return;const li=e.target.closest('li'),k=li.dataset.k,x=st[k].find(y=>y.id===li.dataset.id);if(!x)return;
   st[k]=st[k].filter(y=>y!==x);st.del[x.id]=Date.now();saveLocal();fillLists();drawMine();undo={mine:k,item:x};showToast('Deleted '+x.name,true)});
 }
@@ -580,7 +584,7 @@ $('nfF').addEventListener('submit',e=>{e.preventDefault();const n=$('nfN').value
 $('naF').addEventListener('submit',e=>{e.preventDefault();const n=$('naN').value.trim(),k=+$('naK').value,m=+$('naM').value;
  const kg=st.profile?.kg, kph=k>0?k:m>1&&kg>0?Math.round((m-1)*kg):0;
  if(!n||!(kph>0)){$('naE').textContent=m>0&&!(kg>0)?'Save your profile first to use a MET value, or enter calories per hour.':'Enter a name and calories per hour (or a MET value).';return}$('naE').textContent='';
- saveMine('myActs',{id:newId(),name:n,kph});$('naN').value='';$('naK').value='';$('naM').value='';$('naN').focus()});
+ saveMine('myActs',k>0?{id:newId(),name:n,kph,kg:kg>0?kg:undefined}:{id:newId(),name:n,kph,met:m,kg});$('naN').value='';$('naK').value='';$('naM').value='';$('naN').focus()});
 
 // ---------- backup ----------
 $('bExp').addEventListener('click',()=>{
@@ -667,9 +671,11 @@ $('profF').addEventListener('submit',ev=>{
  if(!calc(p)||!(p.weeks>0)){$('pWarn').textContent='Fill in age, height, weight, the amount to lose and the weeks.';return}
  if(calc(p).target<=0){drawCalc();return}
  const now=Date.now(), nr=calc(p).rate, old=st.profile&&calc(st.profile);
+ // my activities saved before weights were recorded: pin them to the old weight so they scale from here
+ const ow=st.profile?.kg;if(ow>0&&Math.abs(p.kg-ow)>0.05)for(const a of st.myActs)if(!(a.kg>0)&&!(a.met>1)){a.kg=ow;a.u=now}
  let hist=st.profile?.hist?.length?[...st.profile.hist]:(old?[{from:0,rate:old.rate}]:[]);
  if(!hist.length)hist=[{from:0,rate:nr}];else if(Math.abs(hist[hist.length-1].rate-nr)>0.01)hist.push({from:now,rate:nr});
- const first=!st.profile;putProfile({...p,hist,start:st.profile?.start||st.profile?.saved||now,resetAt:st.profile?.resetAt||0,saved:now});$('pBtn').textContent='Update profile';showToast(first?'Profile saved':'Profile updated',false);
+ const first=!st.profile;putProfile({...p,hist,start:st.profile?.start||st.profile?.saved||now,resetAt:st.profile?.resetAt||0,saved:now});$('pBtn').textContent='Update profile';showToast(first?'Profile saved':'Profile updated',false);drawMine();fillLists();
 });
 
 // ---------- start ----------
