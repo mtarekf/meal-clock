@@ -498,12 +498,12 @@ function drawSum(){
  const wc=kg=>kg==null?'muted':kg<=-0.00227?'pos':kg>=0.00227?'neg':'';
  const total=rows.reduce((a,r)=>a+(r.chg||0),0);
  const body=rows.reverse().slice(0,120).map(r=>'<tr class="'+(r.now?'now':'')+'">'+
-  '<td>'+esc(r.now?'Today':new Date(r.d).toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'}))+'</td>'+
+  '<td>'+esc(r.now?'Today':new Date(r.d).toLocaleDateString([],{weekday:'short',month:'short',day:'numeric',year:'numeric'}))+'</td>'+
   '<td>'+esc(n0(r.eat))+'</td><td>'+esc(n0(r.ex))+'</td>'+
   '<td class="'+(r.earned==null?'muted':'')+'">'+esc(r.earned==null?'–':n0(r.earned))+'</td>'+
   '<td class="'+cl(r.net)+'">'+esc(sg(r.net))+'</td><td class="'+wc(r.chg)+'">'+esc(wf(r.chg))+'</td></tr>').join('');
  box.innerHTML='<table class="stack"><thead><tr><th>Day</th><th>Eaten</th><th>Exercise</th><th>Earned</th><th>Net</th><th>Expected change</th></tr></thead><tbody>'+body+'</tbody></table>'+
-  '<p class="hint">Expected change since '+esc(new Date(start).toLocaleDateString([],{month:'short',day:'numeric'}))+': <b>'+esc(wf(total))+'</b></p>'+
+  '<p class="hint">Expected change since '+esc(new Date(start).toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'}))+': <b>'+esc(wf(total))+'</b></p>'+
   '';
 }
 function render(){drawHero();drawSum();drawLog()}
