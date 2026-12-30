@@ -52,7 +52,7 @@ Anyone can use it: open https://mtarekf.github.io/meal-clock/ and fill in your p
 1. Open https://mtarekf.github.io/meal-clock/ in **Safari**.
 2. Tap **Share → Add to Home Screen**, then always open Meal clock from that icon.
    The Home Screen app keeps its own data, separate from Safari tabs, and iOS doesn't clear it after 7 days the way it can for websites.
-3. Paste the same token under **Sync between devices** and click **Connect**, **before** entering anything.
+3. Paste a token under **Sync between devices** and click **Connect**, **before** entering anything.
    Your profile and log download from the gist. (Saving a profile on the new device first would make it the newer one and replace the other device's.)
 
 Android: open the link in Chrome, then ⋮ → **Add to Home screen**, and connect the same way.
@@ -60,6 +60,7 @@ Android: open the link in Chrome, then ⋮ → **Add to Home screen**, and conne
 ### After setup
 
 - Sync runs when you open the page, a few seconds after each change, and every 5 minutes. **Sync now** forces it.
+- Use the same or different tokens across devices, from the same GitHub account.
 - The token is stored only in each device's browser. **Disconnect** removes it from that device; the data stays on the device and in the gist.
 - When the token expires, sync shows an error: create a new token (step 1) and connect again on each device.
 - **Export backup** now and then. Sync isn't a backup: a mistaken delete reaches every device. **Import backup** merges a file back in without doubling entries.
