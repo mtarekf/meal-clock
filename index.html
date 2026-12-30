@@ -592,6 +592,7 @@ function readProfile(){
  return {sex:$('pSex').value,age:+$('pAge').value,cm:imp?h*IN:h,kg:imp?w*KG:w,loseKg:imp?l*KG:l,weeks:+$('pWeeks').value,act:+$('pAct').value,imp};
 }
 function fillProfile(p){
+ $('pBtn').textContent=p?'Update profile':'Save profile';
  if(!p)return; imp=!!p.imp; setUnits(imp,false);
  $('pSex').value=p.sex||'m';$('pAge').value=p.age||'';
  const r=x=>x?Math.round(x*10)/10:'';
@@ -628,7 +629,7 @@ $('profF').addEventListener('submit',ev=>{
  const now=Date.now(), nr=calc(p).rate, old=st.profile&&calc(st.profile);
  let hist=st.profile?.hist?.length?[...st.profile.hist]:(old?[{from:0,rate:old.rate}]:[]);
  if(!hist.length)hist=[{from:0,rate:nr}];else if(Math.abs(hist[hist.length-1].rate-nr)>0.01)hist.push({from:now,rate:nr});
- putProfile({...p,hist,start:st.profile?.start||st.profile?.saved||now,resetAt:st.profile?.resetAt||0,saved:now});showToast('Profile saved',false);
+ const first=!st.profile;putProfile({...p,hist,start:st.profile?.start||st.profile?.saved||now,resetAt:st.profile?.resetAt||0,saved:now});$('pBtn').textContent='Update profile';showToast(first?'Profile saved':'Profile updated',false);
 });
 
 // ---------- start ----------
