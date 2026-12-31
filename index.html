@@ -200,7 +200,7 @@ label[hidden]{display:none}
    <h2>Log a meal</h2>
    <div class="row">
     <div class="fwrap"><label>Find a food<input id="fSearch" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="fDrop" placeholder="Tap to pick, or type: banana, rice…"></label><div id="fDrop" class="drop" role="listbox" hidden></div></div>
-    <label>Portions<input id="fQty" type="number" inputmode="decimal" min="0" step="0.25" value="1"></label>
+    <label>Portions<input id="fQty" type="number" inputmode="decimal" min="0" step="any" value="1"></label>
    </div>
    <div><button type="button" class="ghost" id="fAdd">Add food</button></div>
    <ul id="fItems" class="items"></ul>
@@ -638,7 +638,7 @@ const keepItems=L=>L.map(p=>JSON.parse(JSON.stringify(p)));
 function drawItems(list,box,kcalBox){
  $(box).innerHTML=list.map((p,i)=>{
   const base=p.food?p.food.n+' ('+p.food.p+')':p.act?p.act.n:p.name;
-  const q=p.food?'<input class="q" type="number" min="0" step="0.25" inputmode="decimal" aria-label="Portions" data-q="'+i+'" value="'+esc(p.q)+'"><span class="u">portions</span>':p.act?'<input class="q" type="number" min="1" step="1" inputmode="numeric" aria-label="Minutes" data-q="'+i+'" value="'+esc(p.min)+'"><span class="u">min</span>':'';
+  const q=p.food?'<input class="q" type="number" min="0" step="any" inputmode="decimal" aria-label="Portions" data-q="'+i+'" value="'+esc(p.q)+'"><span class="u">portions</span>':p.act?'<input class="q" type="number" min="1" step="1" inputmode="numeric" aria-label="Minutes" data-q="'+i+'" value="'+esc(p.min)+'"><span class="u">min</span>':'';
   return '<li><span>'+esc(base)+'</span>'+q+'<b>'+esc(n0(p.kcal))+'</b><button type="button" class="small ghost" data-i="'+i+'">Remove</button></li>'}).join('');
  $(kcalBox).placeholder=list.length?n0(list.reduce((a,p)=>a+p.kcal,0)):'';
 }
