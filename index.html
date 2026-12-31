@@ -614,12 +614,12 @@ function makeDrop(c){
  inp.addEventListener('focus',show);inp.addEventListener('input',show);
  inp.addEventListener('blur',()=>setTimeout(hide,150));
  box.addEventListener('pointerdown',e=>{if(e.target.closest('.fo'))e.preventDefault()});
- box.addEventListener('click',e=>{const b=e.target.closest('.fo');if(!b)return;const x=L[+b.dataset.n];if(!x)return;inp.value=c.label(x);hide();inp.blur()});
+ box.addEventListener('click',e=>{const b=e.target.closest('.fo');if(!b)return;const x=L[+b.dataset.n];if(!x)return;inp.value=c.label(x);hide();inp.blur();if(c.parts&&c.parts(x))$(c.add).click()});
  inp.addEventListener('keydown',e=>{if(e.key==='Escape'){hide();return}if(e.key==='Enter'){e.preventDefault();hide();$(c.add).click()}});
  drops.push({drop:c.drop,show});
 }
-makeDrop({inp:'fSearch',drop:'fDrop',add:'fAdd',list:allFoods,name:f=>f[0],label:foodLabel,mine:f=>!!f[3],mineTitle:'My foods',right:f=>f[1]+' · '+n0(f[2])+' kcal'});
-makeDrop({inp:'aSearch',drop:'aDrop',add:'aAdd',list:allActs,name:a=>a.name,label:a=>a.name,mine:a=>!!a.mine,mineTitle:'My activities',right:a=>{const k=actRate(a);return k==null?'MET '+a.met:n0(k)+' kcal/h'}});
+makeDrop({inp:'fSearch',drop:'fDrop',add:'fAdd',list:allFoods,name:f=>f[0],label:foodLabel,mine:f=>!!f[3],parts:f=>!!(f[4]&&f[4].length),mineTitle:'My foods',right:f=>f[1]+' · '+n0(f[2])+' kcal'});
+makeDrop({inp:'aSearch',drop:'aDrop',add:'aAdd',list:allActs,name:a=>a.name,label:a=>a.name,mine:a=>!!a.mine,parts:a=>!!(a.items&&a.items.length),mineTitle:'My activities',right:a=>{const k=actRate(a);return k==null?'MET '+a.met:n0(k)+' kcal/h'}});
 // a component: food {name,kcal,food:{n,p,k},q} (k = kcal per portion, q = portions);
 // activity {name,kcal,act:{n,r},min} (r = kcal per hour); older ones are just {name,kcal}
 const foodItem=(n,p,k,q)=>({name:(q===1?'':q+' × ')+n+' ('+p+')',kcal:k*q,food:{n,p,k},q});
