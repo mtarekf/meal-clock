@@ -677,8 +677,9 @@ $('mealF').addEventListener('submit',async ev=>{
  const own=$('mDesc').value.trim(), keep=$('mSave').checked;
  if(keep&&!own){$('mErr').textContent='Give it a name in Description to save it as your food.';$('mDesc').focus();return}
  const desc=own||(picked.length?picked.map(p=>p.name.replace(/ \(.*\)$/,'')).join(', '):'Meal');
- await putEntry({id:newId(),kind:'meal',desc,kcal,items,est:!typed,t});
- if(keep){saveMine('myFoods',{id:newId(),name:own,portion:'1 serving',kcal:Math.round(kcal),items:picked.length?keepItems(picked):undefined});showToast('Logged and saved to my foods',false)}
+ const nid=newId();await putEntry({id:nid,kind:'meal',desc,kcal,items,est:!typed,t});
+ if(keep){saveMine('myFoods',{id:newId(),name:own,portion:'1 serving',kcal:Math.round(kcal),items:picked.length?keepItems(picked):undefined});showToast('Meal logged: '+desc+', '+n0(kcal)+' kcal. Saved to my foods.',false)}
+ else{undo={added:nid};showToast('Meal logged: '+desc+', '+n0(kcal)+' kcal',true)}
  picked=[];drawPicked();$('mDesc').value='';$('mKcal').value='';$('mWhen').value='';$('mSave').checked=false;descLabel();
 });
 $('exF').addEventListener('submit',async ev=>{
@@ -693,10 +694,11 @@ $('exF').addEventListener('submit',async ev=>{
  if(keep&&!(mins>0)){$('xErr').textContent='Enter the minutes so the rate per hour can be saved.';$('xMin').focus();return}
  const kcal=typed?+typed:sum, items=keepItems(aPicked);
  const desc=own||(aPicked.length?aPicked.map(p=>p.name).join(', '):'Exercise');
- await putEntry({id:newId(),kind:'ex',desc,min:mins,kcal,items,est:!typed,t});
+ const nid=newId();await putEntry({id:nid,kind:'ex',desc,min:mins,kcal,items,est:!typed,t});
+ if(!keep){undo={added:nid};showToast('Exercise logged: '+desc+', '+n0(kcal)+' kcal',true)}
  if(keep){
   const kph=Math.round(kcal/mins*60), ex=st.myActs.find(x=>x.name.toLowerCase()===own.toLowerCase());
-  const kg=st.profile?.kg>0?st.profile.kg:undefined;const comps=aPicked.length?keepItems(aPicked):undefined;saveMine('myActs',ex?{...ex,kph,kg,met:undefined,items:comps}:{id:newId(),name:own,kph,kg,items:comps});showToast(ex?'Logged and updated in my activities':'Logged and saved to my activities',false);
+  const kg=st.profile?.kg>0?st.profile.kg:undefined;const comps=aPicked.length?keepItems(aPicked):undefined;saveMine('myActs',ex?{...ex,kph,kg,met:undefined,items:comps}:{id:newId(),name:own,kph,kg,items:comps});showToast('Exercise logged: '+desc+', '+n0(kcal)+' kcal. '+(ex?'Updated in my activities.':'Saved to my activities.'),false);
  }
  aPicked=[];drawAPicked();$('xMin').value='';$('xKcal').value='';$('xWhen').value='';$('xDesc').value='';$('xSave').checked=false;descLabel();
 });
@@ -775,7 +777,7 @@ function starEntry(e){
   saveMine(k,{id:newId(),name:n,kph:Math.round(e.kcal/e.min*60),kg:st.profile?.kg>0?st.profile.kg:undefined,items})}
  drawLog();showToast('Added '+n+' to '+w,false);
 }
-$('tUndo').addEventListener('click',()=>{if(undo){if(undo.mine){st[undo.mine].push({...undo.item,u:Date.now()});delete st.del[undo.item.id];saveLocal();fillLists();drawMine();drawLog()}else if('reset' in undo)putProfile({...st.profile,resetAt:undo.reset});else putEntry(undo);undo=null}$('toast').hidden=true});
+$('tUndo').addEventListener('click',()=>{if(undo){if(undo.added){dropEntry(undo.added)}else if(undo.mine){st[undo.mine].push({...undo.item,u:Date.now()});delete st.del[undo.item.id];saveLocal();fillLists();drawMine();drawLog()}else if('reset' in undo)putProfile({...st.profile,resetAt:undo.reset});else putEntry(undo);undo=null}$('toast').hidden=true});
 
 $('rBtn').addEventListener('click',()=>{if(!st.profile){showToast('Set up your profile first: the clock starts when you save it, in Profile and goal.',false);return}$('rAsk').hidden=false;$('rYes').focus()});
 $('rNo').addEventListener('click',()=>{$('rAsk').hidden=true});
