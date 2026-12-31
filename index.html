@@ -777,6 +777,7 @@ function starEntry(e){
   saveMine(k,{id:newId(),name:n,kph:Math.round(e.kcal/e.min*60),kg:st.profile?.kg>0?st.profile.kg:undefined,items})}
  drawLog();showToast('Added '+n+' to '+w,false);
 }
+['mErr','xErr'].forEach(id=>new MutationObserver(()=>{const t=$(id).textContent.trim();if(t)showToast(t,false)}).observe($(id),{childList:true,characterData:true,subtree:true}));
 $('tUndo').addEventListener('click',()=>{if(undo){if(undo.added){dropEntry(undo.added)}else if(undo.mine){st[undo.mine].push({...undo.item,u:Date.now()});delete st.del[undo.item.id];saveLocal();fillLists();drawMine();drawLog()}else if('reset' in undo)putProfile({...st.profile,resetAt:undo.reset});else putEntry(undo);undo=null}$('toast').hidden=true});
 
 $('rBtn').addEventListener('click',()=>{if(!st.profile){showToast('Set up your profile first: the clock starts when you save it, in Profile and goal.',false);return}$('rAsk').hidden=false;$('rYes').focus()});
