@@ -454,8 +454,8 @@ function drawHero(){
   $('cLabel').textContent=dayW?`Next meal ${dayW} at`:'Next meal at';$('cTime').textContent=tt;$('cIn').textContent='in '+dur(due-now);
   $('fLeftL').textContent='kcal still to burn off';$('fLeft').textContent=n0(-bal);arc.style.strokeDashoffset=(578.05*(1-f)).toFixed(1);
  }
- const rem=earned(d0,d1)+ex-eat, since=new Date(start).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
- $('hMsg').textContent=(rem>=0?`${n0(rem)} kcal of today's target left. `:`${n0(-rem)} kcal over today's target. `)+`Clock running since ${since}; unspent calories carry over from day to day.`;
+ const since=new Date(start).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+ $('hMsg').textContent=`Clock running since ${since}; unspent calories carry over from day to day.`;
 }
 
 // ---------- log ----------
