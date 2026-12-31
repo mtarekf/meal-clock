@@ -120,7 +120,7 @@ th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:end;white
 th{font-size:14px;font-weight:600;color:var(--mute)}
 th:first-child,td:first-child{text-align:start}
 td.pos{color:var(--ex);font-weight:600}td.neg{color:var(--warn);font-weight:600}
-tr.now td{background:var(--card)}.panel tr.now td{background:var(--bg)}
+tr.now td{background:var(--card)}.panel tr.now td{background:var(--bg)}.since{margin-top:16px;display:grid;gap:8px;justify-items:start}.since label{display:grid;gap:4px}.since input{width:auto}.since .hint{margin:0}
 td.muted{color:var(--mute)}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 .items li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
@@ -247,8 +247,9 @@ label[hidden]{display:none}
   <div class="head"><h2>Daily summary</h2>
    <div class="seg" role="group" aria-label="Weight unit"><button type="button" id="sKg" aria-pressed="true">kg</button><button type="button" id="sLb" aria-pressed="false">lb</button></div>
   </div>
-  <p class="hint">Earned is your burn rate times the hours of that day; today's row runs up to now. Net = earned + exercise − eaten. Expected change = −(Net + planned deficit) ÷ 7,700 kcal per kg (3,500 per lb): a day with Net 0 is right on your planned pace. Restarting the clock doesn't change this table.</p>
+  <p class="hint">Earned is your burn rate times the hours of that day; today's row runs up to now. Net = earned + exercise − eaten. Estimated change = −(Net + planned deficit) ÷ 7,700 kcal per kg (3,500 per lb): a day with Net 0 is right on your planned pace. Restarting the clock doesn't change this table.</p>
   <div class="scroll" id="sumBox"></div>
+  <div class="since" id="sinceBox" hidden><label>Totals since<input type="date" id="sumFrom"></label><p class="hint" id="sumTot"></p></div>
   </div>
  </div>
 </section>
@@ -487,24 +488,24 @@ function maintained(a,b){
 function drawSum(){
  const box=$('sumBox'), c=calc(st.profile), now=Date.now();
  $('sKg').setAttribute('aria-pressed',!(sumImp??imp));$('sLb').setAttribute('aria-pressed',!!(sumImp??imp));
- if(!c||c.rate<=0){box.innerHTML='<p class="empty">Save your profile to see a day-by-day summary.</p>';return}
+ if(!c||c.rate<=0){box.innerHTML='<p class="empty">Save your profile to see a day-by-day summary.</p>';$('sinceBox').hidden=true;return}
  const start=dayStart(new Date(st.profile.start||st.profile.saved||now)), cs=st.profile.resetAt||start;
  const first=Math.min(start,...st.entries.map(e=>e.t));
- const rows=[]; let run=0, plan=0;
+ const rows=[];
  for(let d=dayStart(new Date(first));d<=now;d=dayStart(new Date(d+36*H))){
   const nx=dayStart(new Date(d+36*H)), de=st.entries.filter(e=>e.t>=d&&e.t<nx);
   const sum=(a,k)=>a.filter(e=>e.kind===k).reduce((s,e)=>s+e.kcal,0);
   const eat=sum(de,'meal'), ex=sum(de,'ex');
   // full days from the first profile day on; a clock restart doesn't change this table
-  let net=null, earn=null, chg=null;
+  let net=null, earn=null, chg=null, pl=null;
   if(nx>start){
    const from=Math.max(d,start), to=Math.min(nx,now), in_=de.filter(e=>e.t>=from&&e.t<to);
    earn=earned(from,to);
    net=earn+sum(in_,'ex')-sum(in_,'meal');
    chg=-(net+maintained(from,to)-earn)/7700;  // planned deficit for the same hours = maintenance - earned
-   run+=net; plan-=(maintained(from,to)-earn)/7700;  // the change if every day were exactly on target
+   pl=-(maintained(from,to)-earn)/7700;  // the change if this day were exactly on target
   }
-  rows.push({d,eat,ex,earned:earn,net,chg,run:net==null?null:run,now:d===dayStart()});
+  rows.push({d,eat,ex,earned:earn,net,chg,pl,now:d===dayStart()});
  }
  const sg=x=>x==null?'–':(x>0.5?'+':x<-0.5?'−':'')+n0(Math.abs(x));
  const cl=x=>x==null?'muted':x>0.5?'pos':x<-0.5?'neg':'';
@@ -512,15 +513,18 @@ function drawSum(){
  const si=sumImp??imp, u=si?'lb':'kg', wv=kg=>si?kg/KG:kg;
  const wf=kg=>{if(kg==null)return '–';const v=wv(kg);return (v<=-0.005?'−':v>=0.005?'+':'')+Math.abs(v).toFixed(2)+' '+u};
  const wc=kg=>kg==null?'muted':kg<=-0.00227?'pos':kg>=0.00227?'neg':'';
- const total=rows.reduce((a,r)=>a+(r.chg||0),0);
+ // totals from the chosen day (this device only; default: the first profile day)
+ const iso=t=>{const x=new Date(t);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+ let from=start;try{const v=localStorage.getItem('mealclock.sumFrom');if(v){const t=new Date(v+'T00:00').getTime();if(t>start&&t<=now)from=t}}catch(e){}
+ const tot=k=>rows.filter(r=>r.d>=from).reduce((a,r)=>a+(r[k]||0),0);
+ const fi=$('sumFrom');$('sinceBox').hidden=false;fi.min=iso(start);fi.max=iso(now);if(document.activeElement!==fi)fi.value=iso(from);
+ $('sumTot').innerHTML='Estimated change: <b>'+esc(wf(tot('chg')))+'</b><br>Target change: <b>'+esc(wf(tot('pl')))+'</b><br>Updating your profile or restarting the clock doesn\'t change these totals.';
  const body=rows.reverse().slice(0,120).map(r=>'<tr class="'+(r.now?'now':'')+'">'+
   '<td>'+esc(r.now?'Today':new Date(r.d).toLocaleDateString([],{weekday:'short',month:'short',day:'numeric',year:'numeric'}))+'</td>'+
   '<td>'+esc(n0(r.eat))+'</td><td>'+esc(n0(r.ex))+'</td>'+
   '<td class="'+(r.earned==null?'muted':'')+'">'+esc(r.earned==null?'–':n0(r.earned))+'</td>'+
   '<td class="'+cl(r.net)+'">'+esc(sg(r.net))+'</td><td class="'+wc(r.chg)+'">'+esc(wf(r.chg))+'</td></tr>').join('');
- box.innerHTML='<table class="stack"><thead><tr><th>Day</th><th>Eaten</th><th>Exercise</th><th>Earned</th><th>Net</th><th>Expected change</th></tr></thead><tbody>'+body+'</tbody></table>'+
-  '<p class="hint">Expected change since '+esc(new Date(start).toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'}))+': <b>'+esc(wf(total))+'</b><br>Target change since '+esc(new Date(start).toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'}))+': <b>'+esc(wf(plan))+'</b><br>Counted from your first profile save. Updating your profile or restarting the clock doesn\'t change this date.</p>'+
-  '';
+ box.innerHTML='<table class="stack"><thead><tr><th>Day</th><th>Eaten</th><th>Exercise</th><th>Earned</th><th>Net</th><th>Estimated change</th></tr></thead><tbody>'+body+'</tbody></table>';
 }
 function render(){drawHero();drawSum();drawLog()}
 
@@ -925,6 +929,9 @@ function themeSet(t){try{if(t==='auto')localStorage.removeItem('mealclock.theme'
  document.querySelectorAll('#themeSeg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===t)))}
 (function(){let t='auto';try{t=localStorage.getItem('mealclock.theme')||'auto'}catch(e){}themeSet(t);
  document.getElementById('themeSeg').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(b)themeSet(b.dataset.t)})})();
+
+// ---------- daily summary: totals-since date (this device only)
+document.getElementById('sumFrom').addEventListener('change',e=>{try{if(e.target.value)localStorage.setItem('mealclock.sumFrom',e.target.value);else localStorage.removeItem('mealclock.sumFrom')}catch(x){}e.target.blur();drawSum()});
 </script>
 </body>
 </html>
