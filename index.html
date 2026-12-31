@@ -651,16 +651,16 @@ $('fAdd').addEventListener('click',()=>{
  const f=findFood($('fSearch').value), q=+$('fQty').value||1;$('mErr').textContent='';
  if(!f){$('mErr').textContent='Not in the list. Type the calories below to log it as a new food (the name becomes the description).';return}
  if(f[4]&&f[4].length)picked.push(...f[4].map(c=>fromSaved(c,q)));else picked.push(foodItem(f[0],f[1],f[2],q));
- $('fSearch').value='';$('fQty').value='1';drawPicked();
+ $('fSearch').value='';$('fQty').value='1';drawPicked();document.activeElement?.blur();
 });
 $('aAdd').addEventListener('click',()=>{
  const a=findAct($('aSearch').value), min=+$('xMin').value||0;$('xErr').textContent='';
  if(!a){$('xErr').textContent='Not in the list. Type the calories below to log it as a new activity (the name becomes the description).';return}
- if(a.items&&a.items.length){const tot=a.items.reduce((s,c)=>s+(c.min||0),0);aPicked.push(...a.items.map(c=>fromSaved(c,min>0&&tot>0?min/tot:1)));$('aSearch').value='';$('xMin').value='';drawAPicked();return}
+ if(a.items&&a.items.length){const tot=a.items.reduce((s,c)=>s+(c.min||0),0);aPicked.push(...a.items.map(c=>fromSaved(c,min>0&&tot>0?min/tot:1)));$('aSearch').value='';$('xMin').value='';drawAPicked();document.activeElement?.blur();return}
  if(!(min>0)){$('xErr').textContent='Enter the minutes for '+a.name+'.';$('xMin').focus();return}
  const k=actRate(a);if(k==null){$('xErr').textContent='Save your profile first so your weight is known, or type the calories below.';return}
  aPicked.push(actItem(a.name,k,min));
- $('aSearch').value='';$('xMin').value='';drawAPicked();
+ $('aSearch').value='';$('xMin').value='';drawAPicked();document.activeElement?.blur();
 });
 $('fItems').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b){picked.splice(+b.dataset.i,1);drawPicked()}});
 $('aItems').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b){aPicked.splice(+b.dataset.i,1);drawAPicked()}});
