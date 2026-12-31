@@ -57,7 +57,7 @@ h2{font-size:clamp(24px,3vw,30px);font-weight:700;margin-bottom:12px}
 .fact b{display:block;font-family:Outfit,sans-serif;font-size:clamp(26px,3.4vw,36px);font-weight:700;line-height:1.1}
 .fact span{font-size:14px;opacity:.85}
 .meter{grid-column:1/-1}
-.bar{position:relative;height:14px;border-radius:7px;background:var(--track);overflow:hidden;display:flex;margin-top:6px}.bar .tk{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;border-radius:2px}.bar .tk.pace{background:var(--acc)}.bar .tk.full{background:var(--goal)}.meter .k-act{font-weight:700}.bar i.done{background:var(--goal)}#mAhead{display:block;margin-top:6px}.meter .k-pace{color:var(--acc);font-weight:700}.meter .k-full{color:var(--goal);font-weight:700}.meter .neg{color:var(--warn)}.fact b .of{font-size:.6em;font-weight:600;opacity:.75}
+.bar{position:relative;height:14px;border-radius:7px;background:var(--track);overflow:hidden;display:flex;margin-top:6px}.bar .tk{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;border-radius:2px}.bar .tk.pace{background:var(--acc)}.bar .tk.full{background:var(--goal)}.meter .k-act{font-weight:700}.bar i.done{background:var(--goal)}#mAhead{display:block;margin-top:6px}.meter .k-pace{color:var(--acc);font-weight:700}.meter .ok{color:var(--goal);font-weight:700}.meter #mAhead .neg{font-weight:700}.meter .neg{color:var(--warn)}.fact b .of{font-size:.6em;font-weight:600;opacity:.75}
 .bar i{display:block;height:100%;background:var(--ring)}
 .msg{font-size:15px;margin-top:8px}
 form{display:grid;gap:12px}
@@ -439,9 +439,9 @@ function drawHero(){
  $('fEat').innerHTML=esc(n0(eat))+'<small class="of"> / '+esc(n0(earned(d0,d1)))+'</small>';
  $('mFill').style.width=at(act);$('mFill').classList.toggle('done',full>0&&act>=full);
  $('mPace').style.left=at(pace);$('mPace').hidden=!(full>0);$('mFull').hidden=true;
- const kp='<span class="k-pace">live target '+esc(n0(pace))+'</span>', kf='<span class="k-full">daily target '+esc(n0(full))+'</span>';
+ const kp='<span class="k-pace">live target '+esc(n0(pace))+'</span>', kf='daily target '+esc(n0(full));
  $('mLabel').innerHTML=(act<0?'Today: <span class="neg">'+esc(n0(-act))+' kcal surplus</span>':'Today\'s deficit: <span class="k-act">'+esc(n0(act))+' kcal</span>')+' · '+kp+' · '+kf;
- $('mAhead').innerHTML=full>0?(act-pace>=0.5?'<span class="k-act">'+esc(n0(act-pace))+' kcal</span> ahead of plan today':act-pace<=-0.5?'<span class="neg">'+esc(n0(pace-act))+' kcal behind plan today</span>':'On plan today'):'';
+ $('mAhead').innerHTML=full>0?(act-pace>=0.5?'<span class="ok">'+esc(n0(act-pace))+' kcal ahead of plan today</span>':act-pace<=-0.5?'<span class="neg">'+esc(n0(pace-act))+' kcal behind plan today</span>':'On plan today'):'';
  $('mBar').setAttribute('aria-label',$('mLabel').textContent+'. The bar ends at the daily target; blue mark: live target.');
  if(due==null){
   $('cLabel').textContent=meals?'Next meal':'No meals logged yet';
@@ -454,7 +454,7 @@ function drawHero(){
   $('cLabel').textContent=dayW?`Next meal ${dayW} at`:'Next meal at';$('cTime').textContent=tt;$('cIn').textContent='in '+dur(due-now);
   $('fLeftL').textContent='kcal still to burn off';$('fLeft').textContent=n0(-bal);arc.style.strokeDashoffset=(578.05*(1-f)).toFixed(1);
  }
- const rem=allow-eat, since=new Date(start).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+ const rem=earned(d0,d1)+ex-eat, since=new Date(start).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
  $('hMsg').textContent=(rem>=0?`${n0(rem)} kcal of today's target left. `:`${n0(-rem)} kcal over today's target. `)+`Clock running since ${since}; unspent calories carry over from day to day.`;
 }
 
