@@ -440,7 +440,7 @@ function drawHero(){
  $('mFill').style.width=at(act);$('mFill').classList.toggle('done',full>0&&act>=full);
  $('mPace').style.left=at(pace);$('mPace').hidden=!(full>0);$('mFull').hidden=true;
  const kp='<span class="k-pace">live target '+esc(n0(pace))+'</span>', kf='<span class="k-full">daily target '+esc(n0(full))+'</span>';
- $('mLabel').innerHTML=(act<0?'Today: <span class="neg">'+esc(n0(-act))+' kcal surplus</span>':'Today\'s deficit: <span class="k-act">'+esc(n0(act))+' kcal</span>')+' · '+kp+' · '+kf+(full>0&&act>full?' · <span class="k-full">+'+esc(n0(act-full))+' over target</span>':'');
+ $('mLabel').innerHTML=(act<0?'Today: <span class="neg">'+esc(n0(-act))+' kcal surplus</span>':'Today\'s deficit: <span class="k-act">'+esc(n0(act))+' kcal</span>')+' · '+kp+' · '+kf+(full>0?(act-pace>=0.5?' · <span class="k-act">'+esc(n0(act-pace))+' ahead of plan today</span>':act-pace<=-0.5?' · <span class="neg">'+esc(n0(pace-act))+' behind plan today</span>':' · on plan'):'');
  $('mBar').setAttribute('aria-label',$('mLabel').textContent+'. The bar ends at the daily target; blue mark: live target.');
  if(due==null){
   $('cLabel').textContent=meals?'Next meal':'No meals logged yet';
