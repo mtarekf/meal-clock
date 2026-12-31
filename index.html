@@ -14,7 +14,7 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#fff8ec,#160b05);--ink:light-dark(#1d1108,#fbeee4);--mute:light-dark(#6d5a4c,#c2ab9a);
 --hero:light-dark(#fbc166,#3b1704);--heroInk:light-dark(#1d1108,#fff3ea);--ring:light-dark(#1d1108,#ff7a2a);--track:light-dark(#fde0b0,#5b2a0e);
---card:light-dark(#fdeccb,#24130a);--line:light-dark(#f2d9a8,#3d2414);--acc:light-dark(#0b5fd6,#7fb2ff);--warn:light-dark(#b3261e,#ff9a8f);--ex:light-dark(#0b5fd6,#7fb2ff)}
+--card:light-dark(#fdeccb,#24130a);--line:light-dark(#f2d9a8,#3d2414);--acc:light-dark(#0b5fd6,#7fb2ff);--warn:light-dark(#b3261e,#ff9a8f);--ex:light-dark(#0b5fd6,#7fb2ff);--goal:light-dark(#157a36,#6fd08c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -57,7 +57,7 @@ h2{font-size:clamp(24px,3vw,30px);font-weight:700;margin-bottom:12px}
 .fact b{display:block;font-family:Outfit,sans-serif;font-size:clamp(26px,3.4vw,36px);font-weight:700;line-height:1.1}
 .fact span{font-size:14px;opacity:.85}
 .meter{grid-column:1/-1}
-.bar{position:relative;height:14px;border-radius:7px;background:var(--track);overflow:hidden;display:flex;margin-top:6px}.bar .tk{position:absolute;top:0;bottom:0;width:3px;margin-left:-1.5px}.bar .tk.pace{background:var(--acc)}.bar .tk.full{background:var(--bg)}.meter .neg{color:var(--warn)}.fact b .of{font-size:.6em;font-weight:600;opacity:.75}
+.bar{position:relative;height:14px;border-radius:7px;background:var(--track);overflow:hidden;display:flex;margin-top:6px}.bar .tk{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;border-radius:2px}.bar .tk.pace{background:var(--acc)}.bar .tk.full{background:var(--goal)}.meter .k-act{font-weight:700}.meter .k-pace{color:var(--acc);font-weight:700}.meter .k-full{color:var(--goal);font-weight:700}.meter .neg{color:var(--warn)}.fact b .of{font-size:.6em;font-weight:600;opacity:.75}
 .bar i{display:block;height:100%;background:var(--ring)}
 .msg{font-size:15px;margin-top:8px}
 form{display:grid;gap:12px}
@@ -439,9 +439,9 @@ function drawHero(){
  $('fEat').innerHTML=esc(n0(eat))+'<small class="of"> / '+esc(n0(earned(d0,d1)))+'</small>';
  $('mFill').style.width=at(act);
  $('mPace').style.left=at(pace);$('mFull').style.left=at(full);$('mPace').hidden=!(full>0);$('mFull').hidden=!(full>0);
- $('mLabel').innerHTML=act<0?'Today: <span class="neg">'+esc(n0(-act))+' kcal surplus</span> · live target '+esc(n0(pace))+' · daily target '+esc(n0(full)):
-  'Today\'s deficit: '+esc(n0(act))+' kcal · live target '+esc(n0(pace))+' · daily target '+esc(n0(full));
- $('mBar').setAttribute('aria-label',$('mLabel').textContent+'. Blue mark: live target; light mark: daily target.');
+ const kp='<span class="k-pace">live target '+esc(n0(pace))+'</span>', kf='<span class="k-full">daily target '+esc(n0(full))+'</span>';
+ $('mLabel').innerHTML=(act<0?'Today: <span class="neg">'+esc(n0(-act))+' kcal surplus</span>':'Today\'s deficit: <span class="k-act">'+esc(n0(act))+' kcal</span>')+' · '+kp+' · '+kf;
+ $('mBar').setAttribute('aria-label',$('mLabel').textContent+'. Blue mark: live target; green mark: daily target.');
  if(due==null){
   $('cLabel').textContent=meals?'Next meal':'No meals logged yet';
   $('cTime').textContent='Now';
