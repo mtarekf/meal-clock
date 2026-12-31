@@ -57,7 +57,7 @@ h2{font-size:clamp(24px,3vw,30px);font-weight:700;margin-bottom:12px}
 .fact b{display:block;font-family:Outfit,sans-serif;font-size:clamp(26px,3.4vw,36px);font-weight:700;line-height:1.1}
 .fact span{font-size:14px;opacity:.85}
 .meter{grid-column:1/-1}
-.bar{position:relative;height:14px;border-radius:7px;background:var(--track);overflow:hidden;display:flex;margin-top:6px}.bar .tk{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;border-radius:2px}.bar .tk.pace{background:var(--acc)}.bar .tk.full{background:var(--goal)}.meter .k-act{font-weight:700}.bar i.done{background:var(--goal)}.meter .k-pace{color:var(--acc);font-weight:700}.meter .k-full{color:var(--goal);font-weight:700}.meter .neg{color:var(--warn)}.fact b .of{font-size:.6em;font-weight:600;opacity:.75}
+.bar{position:relative;height:14px;border-radius:7px;background:var(--track);overflow:hidden;display:flex;margin-top:6px}.bar .tk{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;border-radius:2px}.bar .tk.pace{background:var(--acc)}.bar .tk.full{background:var(--goal)}.meter .k-act{font-weight:700}.bar i.done{background:var(--goal)}#mAhead{display:block;margin-top:6px}.meter .k-pace{color:var(--acc);font-weight:700}.meter .k-full{color:var(--goal);font-weight:700}.meter .neg{color:var(--warn)}.fact b .of{font-size:.6em;font-weight:600;opacity:.75}
 .bar i{display:block;height:100%;background:var(--ring)}
 .msg{font-size:15px;margin-top:8px}
 form{display:grid;gap:12px}
@@ -182,7 +182,7 @@ label[hidden]{display:none}
      <div class="fact"><b id="fRate">–</b><span>kcal burned per hour</span></div>
      <div class="fact"><b id="fEat">–</b><span>eaten today</span></div>
      <div class="fact"><b id="fEx">–</b><span>burned by exercise today</span></div>
-     <div class="meter"><span id="mLabel" class="sub">Today's deficit against your target</span><div class="bar" role="img" id="mBar"><i id="mFill" style="width:0"></i><b class="tk full" id="mFull" hidden></b><b class="tk pace" id="mPace" hidden></b></div></div>
+     <div class="meter"><span id="mLabel" class="sub">Today's deficit against your target</span><div class="bar" role="img" id="mBar"><i id="mFill" style="width:0"></i><b class="tk full" id="mFull" hidden></b><b class="tk pace" id="mPace" hidden></b></div><span class="sub" id="mAhead"></span></div>
     </div>
     <p class="msg" id="hMsg"></p>
     <div class="carry"><button type="button" class="small ghost" id="rBtn">Restart clock</button></div>
@@ -425,7 +425,7 @@ function drawHero(){
  $('fEat').textContent=n0(eat); $('fEx').textContent=n0(ex);
  if(!tl){
   $('cLabel').textContent='No profile yet';$('cTime').textContent='–';$('cIn').innerHTML='<a href="#profile" class="setup">Set up your profile</a>';
-  $('fLeft').textContent='–';$('fRate').textContent='–';arc.style.strokeDashoffset=578.05;$('mFill').style.width='0';$('mPace').hidden=$('mFull').hidden=true;$('mLabel').textContent='Today\'s deficit against your target';
+  $('fLeft').textContent='–';$('fRate').textContent='–';arc.style.strokeDashoffset=578.05;$('mFill').style.width='0';$('mPace').hidden=$('mFull').hidden=true;$('mAhead').textContent='';$('mLabel').textContent='Today\'s deficit against your target';
   $('hMsg').textContent='';return;
  }
  const {c,bal,due,lastMeal,meals,start}=tl;
@@ -440,7 +440,8 @@ function drawHero(){
  $('mFill').style.width=at(act);$('mFill').classList.toggle('done',full>0&&act>=full);
  $('mPace').style.left=at(pace);$('mPace').hidden=!(full>0);$('mFull').hidden=true;
  const kp='<span class="k-pace">live target '+esc(n0(pace))+'</span>', kf='<span class="k-full">daily target '+esc(n0(full))+'</span>';
- $('mLabel').innerHTML=(act<0?'Today: <span class="neg">'+esc(n0(-act))+' kcal surplus</span>':'Today\'s deficit: <span class="k-act">'+esc(n0(act))+' kcal</span>')+' · '+kp+' · '+kf+(full>0?(act-pace>=0.5?' · <span class="k-act">'+esc(n0(act-pace))+' ahead of plan today</span>':act-pace<=-0.5?' · <span class="neg">'+esc(n0(pace-act))+' behind plan today</span>':' · on plan'):'');
+ $('mLabel').innerHTML=(act<0?'Today: <span class="neg">'+esc(n0(-act))+' kcal surplus</span>':'Today\'s deficit: <span class="k-act">'+esc(n0(act))+' kcal</span>')+' · '+kp+' · '+kf;
+ $('mAhead').innerHTML=full>0?(act-pace>=0.5?'<span class="k-act">'+esc(n0(act-pace))+' kcal</span> ahead of plan today':act-pace<=-0.5?'<span class="neg">'+esc(n0(pace-act))+' kcal behind plan today</span>':'On plan today'):'';
  $('mBar').setAttribute('aria-label',$('mLabel').textContent+'. The bar ends at the daily target; blue mark: live target.');
  if(due==null){
   $('cLabel').textContent=meals?'Next meal':'No meals logged yet';
