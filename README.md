@@ -1,5 +1,7 @@
 # Meal Clock
 
+**Earn what you eat!**
+
 A single-page calorie tracker that tells you when to eat next.
 
 Live: https://mtarekf.github.io/meal-clock/
