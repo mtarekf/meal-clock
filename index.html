@@ -55,7 +55,7 @@ h2{font-size:clamp(24px,3vw,30px);font-weight:700;margin-bottom:12px}
 .sub{font-size:16px;opacity:.85}
 .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px}
 .fact b{display:block;font-family:Outfit,sans-serif;font-size:clamp(26px,3.4vw,36px);font-weight:700;line-height:1.1}
-.fact span{font-size:14px;opacity:.85}
+.fact span{font-size:14px;opacity:.85}.fact .fnote{display:block;font-size:12px;opacity:.7;margin-top:2px}
 .meter{grid-column:1/-1}
 .bar{position:relative;height:14px;border-radius:7px;background:var(--track);overflow:hidden;display:flex;margin-top:6px}.bar .tk{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;border-radius:2px}.bar .tk.pace{background:var(--acc)}.bar .tk.full{background:var(--goal)}.meter .k-act{font-weight:700}.bar i.done{background:var(--goal)}#mAhead{display:block;margin-top:6px}.meter .k-pace{color:var(--acc);font-weight:700}.meter .ok{color:var(--goal);font-weight:700}.meter #mAhead .neg{font-weight:700}.meter .neg{color:var(--warn)}.fact b .of{font-size:.6em;font-weight:600;opacity:.75}
 .bar i{display:block;height:100%;background:var(--ring)}
@@ -180,7 +180,7 @@ label[hidden]{display:none}
     <div class="facts">
      <div class="fact"><b id="fLeft">–</b><span id="fLeftL">kcal still to burn off</span></div>
      <div class="fact"><b id="fRate">–</b><span>kcal burned per hour</span></div>
-     <div class="fact"><b id="fEat">–</b><span>eaten today</span></div>
+     <div class="fact"><b id="fEat">–</b><span>eaten today / daily target</span><small class="fnote">*exercise not included</small></div>
      <div class="fact"><b id="fEx">–</b><span>burned by exercise today</span></div>
      <div class="meter"><span id="mLabel" class="sub">Today's deficit against your target</span><div class="bar" role="img" id="mBar"><i id="mFill" style="width:0"></i><b class="tk full" id="mFull" hidden></b><b class="tk pace" id="mPace" hidden></b></div><span class="sub" id="mAhead"></span></div>
     </div>
@@ -436,7 +436,7 @@ function drawHero(){
  const inDay=st.entries.filter(e=>e.t>=d0&&e.t<=now), sumK=k=>inDay.filter(e=>e.kind===k).reduce((s,e)=>s+e.kcal,0);
  const act=maintained(d0,now)+sumK('ex')-sumK('meal'), pace=maintained(d0,now)-earned(d0,now), full=maintained(d0,d1)-earned(d0,d1);
  const top=full>0?full:Math.max(act,1), at=x=>Math.max(0,Math.min(100,x/top*100))+'%';
- $('fEat').innerHTML=esc(n0(eat))+'<small class="of"> / '+esc(n0(earned(d0,d1)))+'</small>';
+ $('fEat').innerHTML=esc(n0(eat))+'<small class="of"> / '+esc(n0(earned(d0,d1)))+'*</small>';
  $('mFill').style.width=at(act);$('mFill').classList.toggle('done',full>0&&act>=full);
  $('mPace').style.left=at(pace);$('mPace').hidden=!(full>0);$('mFull').hidden=true;
  const kp='<span class="k-pace">live target '+esc(n0(pace))+'</span>', kf='daily target '+esc(n0(full));
