@@ -651,7 +651,7 @@ $('fAdd').addEventListener('click',()=>{
  const f=findFood($('fSearch').value), q=+$('fQty').value||1;$('mErr').textContent='';
  if(!f){$('mErr').textContent='Not in the list. Type the calories below to log it as a new food (the name becomes the description).';return}
  if(f[4]&&f[4].length)picked.push(...f[4].map(c=>fromSaved(c,q)));else picked.push(foodItem(f[0],f[1],f[2],q));
- $('fSearch').value='';$('fQty').value='1';drawPicked();$('fSearch').focus();
+ $('fSearch').value='';$('fQty').value='1';drawPicked();
 });
 $('aAdd').addEventListener('click',()=>{
  const a=findAct($('aSearch').value), min=+$('xMin').value||0;$('xErr').textContent='';
