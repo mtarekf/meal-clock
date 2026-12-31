@@ -87,7 +87,7 @@ button:disabled{opacity:.5;cursor:wait}
 .err{color:var(--warn);font-size:14px;margin:0}
 .seg{display:inline-flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden}
 .seg button{border-radius:0;background:transparent;color:var(--ink);min-height:40px}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.themeRow{margin-top:24px;padding-top:20px;border-top:1.5px solid var(--line);display:grid;gap:10px;justify-items:start}.themeRow .hint{margin:0}
 .out{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:8px}
 .out div{background:var(--bg);border-radius:12px;padding:10px 12px}
 .out b{display:block;font-family:Outfit,sans-serif;font-size:26px}
@@ -146,6 +146,7 @@ label[hidden]{display:none}
 .empty{padding:20px 0;color:var(--mute)}
 @media(prefers-reduced-motion:no-preference){#arc{transition:stroke-dashoffset .6s}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script>try{const t=localStorage.getItem("mealclock.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
 <aside id="side" aria-label="Pages">
@@ -324,6 +325,10 @@ label[hidden]{display:none}
    <div><button type="submit" id="pBtn">Save profile</button></div>
    <p class="hint">Resting rate uses the Mifflin–St Jeor equation, which needs age as well as sex, height and weight. The deficit assumes about 7,700 kcal per kg of fat (3,500 per lb). The clock spends your daily target evenly over 24 hours, sleep included: each meal pushes the next meal time later by its calories ÷ burn rate, and exercise pulls it earlier the same way. It is one running balance from midnight on the day you first saved your profile: it earns your burn rate every hour, day and night, so calories you don't eat carry over to later, and so does eating too much. Restart clock starts it again from zero. Meals and exercise logged before the start (or the last restart) don't count, and a changed target applies from the moment you save it; earlier hours keep the old one.</p>
   </form>
+  <div class="themeRow"><h3>Theme</h3>
+   <div class="seg" role="group" aria-label="Theme" id="themeSeg"><button type="button" data-t="auto">Auto</button><button type="button" data-t="light">Light</button><button type="button" data-t="dark">Dark</button></div>
+   <p class="hint">Auto follows your device's light or dark mode. Saved on this device only.</p>
+  </div>
   </div>
  </div>
 </section>
@@ -913,6 +918,13 @@ setInterval(()=>{drawHero();drawSum()},15000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)drawHero()});
 
 }
+
+// ---------- theme (this device only)
+function themeSet(t){try{if(t==='auto')localStorage.removeItem('mealclock.theme');else localStorage.setItem('mealclock.theme',t)}catch(e){}
+ if(t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;
+ document.querySelectorAll('#themeSeg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===t)))}
+(function(){let t='auto';try{t=localStorage.getItem('mealclock.theme')||'auto'}catch(e){}themeSet(t);
+ document.getElementById('themeSeg').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(b)themeSet(b.dataset.t)})})();
 </script>
 </body>
 </html>
