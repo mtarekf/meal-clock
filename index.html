@@ -69,6 +69,7 @@ main>section.band{padding-top:clamp(20px,3vw,40px)!important}
 .panel{background:var(--card);border-radius:18px;padding:clamp(16px,2.5vw,24px)}
 label{display:grid;gap:4px;font-size:14px;font-weight:500;color:var(--mute)}
 input,select,textarea{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+input[type=datetime-local],input[type=date]{-webkit-appearance:none;appearance:none;display:block;height:44px;line-height:20px;text-align:left}input::-webkit-date-and-time-value{text-align:left;min-height:20px;margin:0}
 textarea{resize:vertical;min-height:64px}
 input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .fwrap{position:relative;grid-column:span 2}
@@ -78,7 +79,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .drop .fo:hover,.drop .fo.on{background:var(--card)}
 .drop .grp{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);padding:8px 12px 2px}
 .drop .none{padding:10px 12px;color:var(--mute);font-size:14px}
-.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;align-items:end}
 button{font:600 16px Inter,sans-serif;min-height:44px;padding:10px 18px;border-radius:999px;border:0;cursor:pointer;background:var(--ink);color:var(--bg)}
 button.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
 button.small{min-height:36px;padding:6px 12px;font-size:14px}
