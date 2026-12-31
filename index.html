@@ -768,7 +768,7 @@ function starEntry(e){
 }
 $('tUndo').addEventListener('click',()=>{if(undo){if(undo.mine){st[undo.mine].push({...undo.item,u:Date.now()});delete st.del[undo.item.id];saveLocal();fillLists();drawMine();drawLog()}else if('reset' in undo)putProfile({...st.profile,resetAt:undo.reset});else putEntry(undo);undo=null}$('toast').hidden=true});
 
-$('rBtn').addEventListener('click',()=>{if(!st.profile)return;$('rAsk').hidden=false;$('rYes').focus()});
+$('rBtn').addEventListener('click',()=>{if(!st.profile){showToast('Set up your profile first: the clock starts when you save it, in Profile and goal.',false);return}$('rAsk').hidden=false;$('rYes').focus()});
 $('rNo').addEventListener('click',()=>{$('rAsk').hidden=true});
 $('rYes').addEventListener('click',()=>{$('rAsk').hidden=true;undo={reset:st.profile.resetAt||0};
  putProfile({...st.profile,resetAt:Date.now()});showToast('Clock restarted',true)});
