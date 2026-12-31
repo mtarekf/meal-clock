@@ -519,7 +519,7 @@ function drawSum(){
   '<td class="'+(r.earned==null?'muted':'')+'">'+esc(r.earned==null?'–':n0(r.earned))+'</td>'+
   '<td class="'+cl(r.net)+'">'+esc(sg(r.net))+'</td><td class="'+wc(r.chg)+'">'+esc(wf(r.chg))+'</td></tr>').join('');
  box.innerHTML='<table class="stack"><thead><tr><th>Day</th><th>Eaten</th><th>Exercise</th><th>Earned</th><th>Net</th><th>Expected change</th></tr></thead><tbody>'+body+'</tbody></table>'+
-  '<p class="hint">Expected change since '+esc(new Date(start).toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'}))+': <b>'+esc(wf(total))+'</b><br>Target change since '+esc(new Date(start).toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'}))+': <b>'+esc(wf(plan))+'</b></p>'+
+  '<p class="hint">Expected change since '+esc(new Date(start).toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'}))+': <b>'+esc(wf(total))+'</b><br>Target change since '+esc(new Date(start).toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'}))+': <b>'+esc(wf(plan))+'</b><br>Counted from your first profile save. Updating your profile or restarting the clock doesn\'t change this date.</p>'+
   '';
 }
 function render(){drawHero();drawSum();drawLog()}
