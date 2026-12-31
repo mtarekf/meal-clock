@@ -57,7 +57,7 @@ h2{font-size:clamp(24px,3vw,30px);font-weight:700;margin-bottom:12px}
 .fact b{display:block;font-family:Outfit,sans-serif;font-size:clamp(26px,3.4vw,36px);font-weight:700;line-height:1.1}
 .fact span{font-size:14px;opacity:.85}
 .meter{grid-column:1/-1}
-.bar{position:relative;height:14px;border-radius:7px;background:var(--track);overflow:hidden;display:flex;margin-top:6px}.bar .tk{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;border-radius:2px}.bar .tk.pace{background:var(--acc)}.bar .tk.full{background:var(--goal)}.meter .k-act{font-weight:700}.meter .k-pace{color:var(--acc);font-weight:700}.meter .k-full{color:var(--goal);font-weight:700}.meter .neg{color:var(--warn)}.fact b .of{font-size:.6em;font-weight:600;opacity:.75}
+.bar{position:relative;height:14px;border-radius:7px;background:var(--track);overflow:hidden;display:flex;margin-top:6px}.bar .tk{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;border-radius:2px}.bar .tk.pace{background:var(--acc)}.bar .tk.full{background:var(--goal)}.meter .k-act{font-weight:700}.bar i.done{background:var(--goal)}.meter .k-pace{color:var(--acc);font-weight:700}.meter .k-full{color:var(--goal);font-weight:700}.meter .neg{color:var(--warn)}.fact b .of{font-size:.6em;font-weight:600;opacity:.75}
 .bar i{display:block;height:100%;background:var(--ring)}
 .msg{font-size:15px;margin-top:8px}
 form{display:grid;gap:12px}
@@ -435,13 +435,13 @@ function drawHero(){
  const d0=Math.max(today,dayStart(new Date(st.profile.start||st.profile.saved||now))), d1=dayStart(new Date(today+36*H));
  const inDay=st.entries.filter(e=>e.t>=d0&&e.t<=now), sumK=k=>inDay.filter(e=>e.kind===k).reduce((s,e)=>s+e.kcal,0);
  const act=maintained(d0,now)+sumK('ex')-sumK('meal'), pace=maintained(d0,now)-earned(d0,now), full=maintained(d0,d1)-earned(d0,d1);
- const top=Math.max(full*1.5,act,1), at=x=>Math.max(0,Math.min(100,x/top*100))+'%';
+ const top=full>0?full:Math.max(act,1), at=x=>Math.max(0,Math.min(100,x/top*100))+'%';
  $('fEat').innerHTML=esc(n0(eat))+'<small class="of"> / '+esc(n0(earned(d0,d1)))+'</small>';
- $('mFill').style.width=at(act);
- $('mPace').style.left=at(pace);$('mFull').style.left=at(full);$('mPace').hidden=!(full>0);$('mFull').hidden=!(full>0);
+ $('mFill').style.width=at(act);$('mFill').classList.toggle('done',full>0&&act>=full);
+ $('mPace').style.left=at(pace);$('mPace').hidden=!(full>0);$('mFull').hidden=true;
  const kp='<span class="k-pace">live target '+esc(n0(pace))+'</span>', kf='<span class="k-full">daily target '+esc(n0(full))+'</span>';
- $('mLabel').innerHTML=(act<0?'Today: <span class="neg">'+esc(n0(-act))+' kcal surplus</span>':'Today\'s deficit: <span class="k-act">'+esc(n0(act))+' kcal</span>')+' · '+kp+' · '+kf;
- $('mBar').setAttribute('aria-label',$('mLabel').textContent+'. Blue mark: live target; green mark: daily target.');
+ $('mLabel').innerHTML=(act<0?'Today: <span class="neg">'+esc(n0(-act))+' kcal surplus</span>':'Today\'s deficit: <span class="k-act">'+esc(n0(act))+' kcal</span>')+' · '+kp+' · '+kf+(full>0&&act>full?' · <span class="k-full">+'+esc(n0(act-full))+' over target</span>':'');
+ $('mBar').setAttribute('aria-label',$('mLabel').textContent+'. The bar ends at the daily target; blue mark: live target.');
  if(due==null){
   $('cLabel').textContent=meals?'Next meal':'No meals logged yet';
   $('cTime').textContent='Now';
