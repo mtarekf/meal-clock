@@ -235,7 +235,7 @@ label[hidden]{display:none}
     <label>When (blank = now)<input id="xWhen" type="datetime-local"></label>
    </div>
    <label class="check"><input type="checkbox" id="xSave"> Save as my activity (uses the description as its name; remembers calories per hour)</label>
-   <button id="xBtn" type="submit">Log exercise</button>
+   <div class="carry" style="margin-top:0"><button id="xBtn" type="submit">Log exercise</button><button type="button" class="ghost" id="xKeep">Save activity</button></div>
    <p class="hint">Calculated as (MET − 1) × your weight × hours: only the calories burned on top of resting, since your resting burn is already in the clock. If you type your own number (say, from a watch), take off your resting burn for that time.</p>
    <p class="err" id="xErr"></p>
   </form>
@@ -725,6 +725,23 @@ $('exF').addEventListener('submit',async ev=>{
   const kg=st.profile?.kg>0?st.profile.kg:undefined;const comps=aPicked.length?keepItems(aPicked):undefined;saveMine('myActs',ex?{...ex,kph,kg,met:undefined,items:comps}:{id:newId(),name:own,kph,kg,items:comps});showToast('Exercise logged: '+desc+', '+n0(kcal)+' kcal. '+(ex?'Updated in my activities.':'Saved to my activities.'),false);
  }
  aPicked=[];drawAPicked();$('xMin').value='';$('xKcal').value='';$('xWhen').value='';$('xDesc').value='';$('xSave').checked=false;descLabel();
+});
+
+// Save activity: keep what's in the exercise form as one of my activities without logging it; the form stays as it is
+$('xKeep').addEventListener('click',()=>{
+ $('xErr').textContent='';
+ const aq=$('aSearch').value.trim();
+ if(aq){if(findAct(aq)){$('aAdd').click();if($('xErr').textContent)return}else if(!$('xKcal').value){$('xErr').textContent='"'+aq+'" isn\'t in the list. Type its calories below to save it as an activity.';return}}
+ const typed=$('xKcal').value, sum=aPicked.reduce((a,p)=>a+p.kcal,0), mins=aPicked.length?aPicked.reduce((a,p)=>a+p.min,0):(+$('xMin').value||0);
+ if(!typed&&!aPicked.length){$('xErr').textContent='Add activities from the list or type the calories.';return}
+ if(!(mins>0)){$('xErr').textContent='Enter the minutes so the rate per hour can be saved.';$('xMin').focus();return}
+ // name: the description, else what was typed in Find an activity, else the added activities' names
+ const own=$('xDesc').value.trim()||aq||aPicked.map(p=>p.name).join(', ');
+ if(aq&&!findAct(aq))$('aSearch').value='';
+ const kcal=typed?+typed:sum, kph=Math.round(kcal/mins*60), ex=st.myActs.find(x=>x.name.toLowerCase()===own.toLowerCase());
+ const kg=st.profile?.kg>0?st.profile.kg:undefined, comps=aPicked.length?keepItems(aPicked):undefined;
+ saveMine('myActs',ex?{...ex,kph,kg,met:undefined,items:comps}:{id:newId(),name:own,kph,kg,items:comps});
+ showToast((ex?'Updated ':'Saved ')+own+' in my activities, '+n0(kph)+' kcal an hour. Not logged yet.',false);
 });
 
 // ---------- managing my lists ----------
