@@ -138,7 +138,7 @@ h3{font-size:20px;font-weight:700;margin-bottom:8px}
 .mine li>input[data-f=name],.addrow>input:first-child{grid-column:1/-1}
 #myA li{grid-template-columns:minmax(0,1fr) auto}
 .mine li.hint{display:block;border:0}
-.mine li>.comp{grid-column:1/-2;color:var(--mute);font-size:13px;line-height:1.4}
+.mine li .acts{display:flex;gap:6px;grid-column:-2/-1}.mine li .edbox{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:8px}.mine li .edbox>input[data-f=name]{grid-column:1/-1}#myA li .edbox{grid-template-columns:1fr}.mine li>.comp{grid-column:1/-2;color:var(--mute);font-size:13px;line-height:1.4}
 .items li .q{width:76px;min-height:36px;padding:6px 8px;flex:none}
 .items li .u{color:var(--mute);font-size:13px;flex:none}
 .mine input,.addrow input{padding:8px 10px}
@@ -266,7 +266,7 @@ label[hidden]{display:none}
  <div class="wrap">
   <div class="pagebar"><button type="button" class="menuBtn" aria-label="Menu" aria-controls="side" aria-expanded="false">☰</button><a class="back" href="#" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 10L4 15l5 5"/><path d="M4 15h10.5a5.5 5.5 0 0 0 0-11H11"/></svg></a></div>
   <h2>My foods and activities</h2>
-  <p class="hint">Yours show first in the food search and the activity list. Pick one to see its parts or delete it.</p>
+  <p class="hint">Yours show first in the food search and the activity list. Pick one to see its parts, edit or delete it; edits save when you leave the box.</p>
   <div class="forms" style="margin-top:12px">
    <div class="panel">
     <h3>My foods</h3>
@@ -754,14 +754,15 @@ $('xKeep').addEventListener('click',()=>{
 
 // ---------- managing my lists ----------
 function saveMine(k,item){item={...item,u:Date.now()};delete st.del[item.id];const L=st[k],i=L.findIndex(x=>x.id===item.id);if(i>=0)L[i]=item;else L.push(item);L.sort((a,b)=>a.name.localeCompare(b.name));saveLocal();fillLists();drawMine()}
-let selMine={myFoods:null,myActs:null};
+let selMine={myFoods:null,myActs:null}, editMine=null;
 function pickOpts(k,box){const L=st[k];if(!L.some(x=>x.id===selMine[k]))selMine[k]=L[0]?.id||null;
  $(box).innerHTML=L.length?L.map(x=>'<option value="'+esc(x.id)+'"'+(x.id===selMine[k]?' selected':'')+'>'+esc(x.name)+' · '+esc(n0(k==='myFoods'?x.kcal:myRate(x)))+(k==='myFoods'?' kcal':' kcal/h')+'</option>').join(''):'<option value="">None saved yet</option>';$(box).disabled=!L.length}
 function drawMine(){
  pickOpts('myFoods','myFsel');pickOpts('myActs','myAsel');
  const f=st.myFoods.filter(x=>x.id===selMine.myFoods),a=st.myActs.filter(x=>x.id===selMine.myActs);
  const comp=x=>x.items&&x.items.length?'<small class="comp">'+esc(x.items.map(c=>c.name+' '+n0(c.kcal)).join(' · '))+'</small>':'';
- const row=(k,x)=>'<li data-k="'+k+'" data-id="'+esc(x.id)+'">'+(comp(x)||'<small class="comp">'+esc(k==='myFoods'?x.portion:'per hour, above resting')+'</small>')+'<button type="button" class="small ghost ico" data-del aria-label="Delete" title="Delete"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg></button></li>';
+ const boxes=(k,x)=>editMine===x.id?'<div class="edbox">'+(k==='myFoods'?'<input aria-label="Name" data-f="name" value="'+esc(x.name)+'"><input aria-label="Portion" data-f="portion" value="'+esc(x.portion)+'"><input aria-label="Calories" data-f="kcal" type="number" min="0" value="'+esc(x.kcal)+'">':'<input aria-label="Name" data-f="name" value="'+esc(x.name)+'"><input aria-label="Calories per hour" data-f="kph" type="number" min="0" value="'+esc(Math.round(myRate(x)))+'">')+'</div>':'';
+ const row=(k,x)=>'<li data-k="'+k+'" data-id="'+esc(x.id)+'">'+(comp(x)||'<small class="comp">'+esc(k==='myFoods'?x.portion:'per hour, above resting')+'</small>')+'<span class="acts"><button type="button" class="small ghost ico" data-ed aria-label="Edit" title="Edit"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button><button type="button" class="small ghost ico" data-del aria-label="Delete" title="Delete"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg></button></span>'+boxes(k,x)+'</li>';
  $('myF').innerHTML=f.map(x=>row('myFoods',x)).join('');
  $('myA').innerHTML=a.map(x=>row('myActs',x)).join('');
 }
@@ -774,8 +775,9 @@ for(const id of ['myF','myA']){
  $(id).addEventListener('click',e=>{if(!e.target.closest('[data-del]'))return;const li=e.target.closest('li'),k=li.dataset.k,x=st[k].find(y=>y.id===li.dataset.id);if(!x)return;
   st[k]=st[k].filter(y=>y!==x);st.del[x.id]=Date.now();saveLocal();fillLists();drawMine();undo={mine:k,item:x};showToast('Deleted '+x.name,true)});
 }
-$('myFsel').addEventListener('change',e=>{selMine.myFoods=e.target.value;drawMine()});
-$('myAsel').addEventListener('change',e=>{selMine.myActs=e.target.value;drawMine()});
+$('myFsel').addEventListener('change',e=>{selMine.myFoods=e.target.value;editMine=null;drawMine()});
+for(const id of ['myF','myA'])$(id).addEventListener('click',e=>{const b=e.target.closest('[data-ed]');if(!b)return;const li=b.closest('li');editMine=editMine===li.dataset.id?null:li.dataset.id;drawMine();if(editMine)$(id).querySelector('input[data-f=name]')?.focus()});
+$('myAsel').addEventListener('change',e=>{selMine.myActs=e.target.value;editMine=null;drawMine()});
 for(const id of ['myF','myA'])$(id).addEventListener('change',()=>{pickOpts('myFoods','myFsel');pickOpts('myActs','myAsel')});
 $('nfBtn').addEventListener('click',()=>{const h=$('nfF').hidden;$('nfF').hidden=!h;$('nfBtn').textContent=h?'Cancel':'+ Add food';if(h)$('nfN').focus()});
 $('naBtn').addEventListener('click',()=>{const h=$('naF').hidden;$('naF').hidden=!h;$('naH').hidden=!h;$('naBtn').textContent=h?'Cancel':'+ Add activity';if(h)$('naN').focus()});
