@@ -445,9 +445,9 @@ function drawHero(){
  $('mLabel').innerHTML=(act<0?'Today: <span class="neg">'+esc(n0(-act))+' kcal surplus</span>':'Today\'s deficit: <span class="k-act">'+esc(n0(act))+' kcal</span>')+' · '+kp+' · '+kf;
  $('mAhead').innerHTML=full>0?(act-pace>=0.5?'<span class="ok">'+esc(n0(act-pace))+' kcal ahead of plan today</span>':act-pace<=-0.5?'<span class="neg">'+esc(n0(pace-act))+' kcal behind plan today</span>':'On plan today'):'';
  $('mBar').setAttribute('aria-label',$('mLabel').textContent+'. The bar ends at the daily target; blue mark: live target.');
- const introStep=localStorage.getItem('mealclock.intro')||'eat';
- if(!st.entries.some(e=>e.kind==='meal')&&introStep!=='done'){
-  $('cLabel').textContent='No meals logged yet';$('cTime').textContent='–';
+ const hasMeal=st.entries.some(e=>e.kind==='meal'), introStep=localStorage.getItem('mealclock.intro')||(hasMeal?'done':'eat');
+ if(introStep!=='done'){
+  $('cLabel').textContent=hasMeal?'One more question':'No meals logged yet';$('cTime').textContent='–';
   const q=introStep==='ex'?'Any exercise today?':'Have you eaten today?';
   if($('cIn').dataset.q!==introStep||!$('cIn').querySelector('.qa')){
    $('cIn').innerHTML='<span class="qtext">'+q+'</span><span class="qa"><button type="button" class="small" data-qa="yes">Yes</button><button type="button" class="small ghost" data-qa="no">No</button></span>';
@@ -789,7 +789,7 @@ function starEntry(e){
 }
 ['mErr','xErr'].forEach(id=>new MutationObserver(()=>{const t=$(id).textContent.trim();if(t)showToast(t,false)}).observe($(id),{childList:true,characterData:true,subtree:true}));
 $('cIn').addEventListener('click',e=>{const b=e.target.closest('[data-qa]');if(!b)return;const step=$('cIn').dataset.q||'eat',yes=b.dataset.qa==='yes';
- if(step==='eat'){if(yes){location.hash='#meal';return}localStorage.setItem('mealclock.intro','ex')}
+ if(step==='eat'){localStorage.setItem('mealclock.intro','ex');if(yes){location.hash='#meal';return}}
  else{localStorage.setItem('mealclock.intro','done');if(yes){location.hash='#exercise'}}
  drawHero()});
 $('tUndo').addEventListener('click',()=>{let msg='';if(undo){if(undo.added){const e=st.entries.find(x=>x.id===undo.added);msg='Undone: '+(e?entryName(e):'entry')+' removed from your log';dropEntry(undo.added)}else if(undo.mine){st[undo.mine].push({...undo.item,u:Date.now()});delete st.del[undo.item.id];saveLocal();fillLists();drawMine();drawLog();msg='Undone: '+undo.item.name+' is back in '+(undo.mine==='myActs'?'my activities':'my foods')}else if('reset' in undo){putProfile({...st.profile,resetAt:undo.reset});msg='Undone: clock restart cancelled'}else{putEntry(undo);msg='Undone: '+entryName(undo)+' restored'}undo=null}$('toast').hidden=true;if(msg)showToast(msg,false)});
