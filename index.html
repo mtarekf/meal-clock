@@ -212,7 +212,7 @@ label[hidden]{display:none}
     <label>When (blank = now)<input id="mWhen" type="datetime-local"></label>
    </div>
    <label class="check"><input type="checkbox" id="mSave"> Save as my food (uses the description as its name)</label>
-   <button id="mBtn" type="submit">Log meal</button>
+   <div class="carry" style="margin-top:0"><button id="mBtn" type="submit">Log meal</button><button type="button" class="ghost" id="mKeep">Save food</button></div>
    <p class="err" id="mErr"></p>
   </form>
  </div>
@@ -691,6 +691,19 @@ $('mealF').addEventListener('submit',async ev=>{
  if(keep){saveMine('myFoods',{id:newId(),name:own,portion:'1 serving',kcal:Math.round(kcal),items:picked.length?keepItems(picked):undefined});showToast('Meal logged: '+desc+', '+n0(kcal)+' kcal. Saved to my foods.',false)}
  else{undo={added:nid};showToast('Meal logged: '+desc+', '+n0(kcal)+' kcal',true)}
  picked=[];drawPicked();$('mDesc').value='';$('mKcal').value='';$('mWhen').value='';$('mSave').checked=false;descLabel();
+});
+// Save food: keep what's in the meal form as one of my foods without logging it; the form stays as it is
+$('mKeep').addEventListener('click',()=>{
+ $('mErr').textContent='';
+ const fq=$('fSearch').value.trim();
+ if(fq){if(findFood(fq))$('fAdd').click();else if(!$('mKcal').value){$('mErr').textContent='"'+fq+'" isn\'t in the list. Type its calories below to save it as a food.';return}}
+ const typed=$('mKcal').value, sum=picked.reduce((a,p)=>a+p.kcal,0);
+ if(!typed&&!picked.length){$('mErr').textContent='Add foods from the list or type the calories.';return}
+ let own=$('mDesc').value.trim();if(!own&&fq&&!picked.length){own=fq;$('mDesc').value=fq;$('fSearch').value=''}
+ if(!own){$('mErr').textContent='Give it a name in Description to save it as your food.';$('mDesc').focus();return}
+ const kcal=typed?+typed:sum, ex=st.myFoods.find(x=>x.name.toLowerCase()===own.toLowerCase());
+ saveMine('myFoods',{id:ex?ex.id:newId(),name:own,portion:ex?.portion||'1 serving',kcal:Math.round(kcal),items:picked.length?keepItems(picked):undefined});
+ showToast((ex?'Updated ':'Saved ')+own+' in my foods, '+n0(kcal)+' kcal. Not logged yet.',false);
 });
 $('exF').addEventListener('submit',async ev=>{
  ev.preventDefault();$('xErr').textContent='';
