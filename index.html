@@ -699,8 +699,9 @@ $('mKeep').addEventListener('click',()=>{
  if(fq){if(findFood(fq))$('fAdd').click();else if(!$('mKcal').value){$('mErr').textContent='"'+fq+'" isn\'t in the list. Type its calories below to save it as a food.';return}}
  const typed=$('mKcal').value, sum=picked.reduce((a,p)=>a+p.kcal,0);
  if(!typed&&!picked.length){$('mErr').textContent='Add foods from the list or type the calories.';return}
- let own=$('mDesc').value.trim();if(!own&&fq&&!picked.length){own=fq;$('mDesc').value=fq;$('fSearch').value=''}
- if(!own){$('mErr').textContent='Give it a name in Description to save it as your food.';$('mDesc').focus();return}
+ // name: the description, else what was typed in Find a food, else the added foods' names
+ const own=$('mDesc').value.trim()||fq||picked.map(p=>p.name.replace(/ \(.*\)$/,'')).join(', ');
+ if(fq&&!findFood(fq))$('fSearch').value='';
  const kcal=typed?+typed:sum, ex=st.myFoods.find(x=>x.name.toLowerCase()===own.toLowerCase());
  saveMine('myFoods',{id:ex?ex.id:newId(),name:own,portion:ex?.portion||'1 serving',kcal:Math.round(kcal),items:picked.length?keepItems(picked):undefined});
  showToast((ex?'Updated ':'Saved ')+own+' in my foods, '+n0(kcal)+' kcal. Not logged yet.',false);
