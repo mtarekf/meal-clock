@@ -447,7 +447,7 @@ function drawHero(){
  $('mBar').setAttribute('aria-label',$('mLabel').textContent+'. The bar ends at the daily target; blue mark: live target.');
  if(!st.entries.some(e=>e.kind==='meal')){
   $('cLabel').textContent='No meals logged yet';$('cTime').textContent='–';
-  $('cIn').innerHTML='<a href="#meal" class="setup">Log what you\'ve eaten today</a>';
+  $('cIn').innerHTML='<a href="#meal" class="setup">What have you eaten today?</a><a href="#exercise" class="setup last">Any exercise today?</a>';
   $('fLeftL').textContent='kcal banked to eat now';$('fLeft').textContent='–';arc.style.strokeDashoffset=578.05;
  }else if(due==null){
   $('cLabel').textContent='Next meal';
