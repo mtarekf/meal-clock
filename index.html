@@ -50,7 +50,7 @@ h2{font-size:clamp(24px,3vw,30px);font-weight:700;margin-bottom:12px}
 .clock{position:relative;max-width:360px;width:100%;justify-self:center}
 .clock svg{width:100%;height:auto;display:block}
 .clock .mid .setup{color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px}
-.clock .mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:18%}.clock .mid .last{display:block;margin-top:8px;font-size:.9em;opacity:.8}
+.clock .mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:18%}.clock .mid .last{display:block;margin-top:8px;font-size:.9em;opacity:.8}.clock .mid .qtext{display:block;font-weight:600}.clock .mid .qa{display:flex;gap:8px;justify-content:center;margin-top:10px}.clock .mid .qa button{min-width:64px}
 .big{font-family:Outfit,sans-serif;font-weight:800;font-size:clamp(40px,8vw,64px);line-height:1}
 .sub{font-size:16px;opacity:.85}
 .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px}
@@ -445,9 +445,13 @@ function drawHero(){
  $('mLabel').innerHTML=(act<0?'Today: <span class="neg">'+esc(n0(-act))+' kcal surplus</span>':'Today\'s deficit: <span class="k-act">'+esc(n0(act))+' kcal</span>')+' · '+kp+' · '+kf;
  $('mAhead').innerHTML=full>0?(act-pace>=0.5?'<span class="ok">'+esc(n0(act-pace))+' kcal ahead of plan today</span>':act-pace<=-0.5?'<span class="neg">'+esc(n0(pace-act))+' kcal behind plan today</span>':'On plan today'):'';
  $('mBar').setAttribute('aria-label',$('mLabel').textContent+'. The bar ends at the daily target; blue mark: live target.');
- if(!st.entries.some(e=>e.kind==='meal')){
+ const introStep=localStorage.getItem('mealclock.intro')||'eat';
+ if(!st.entries.some(e=>e.kind==='meal')&&introStep!=='done'){
   $('cLabel').textContent='No meals logged yet';$('cTime').textContent='–';
-  $('cIn').innerHTML='<a href="#meal" class="setup">What have you eaten today?</a><a href="#exercise" class="setup last">Any exercise today?</a>';
+  const q=introStep==='ex'?'Any exercise today?':'Have you eaten today?';
+  if($('cIn').dataset.q!==introStep||!$('cIn').querySelector('.qa')){
+   $('cIn').innerHTML='<span class="qtext">'+q+'</span><span class="qa"><button type="button" class="small" data-qa="yes">Yes</button><button type="button" class="small ghost" data-qa="no">No</button></span>';
+   $('cIn').dataset.q=introStep}
   $('fLeftL').textContent='kcal banked to eat now';$('fLeft').textContent='–';arc.style.strokeDashoffset=578.05;
  }else if(due==null){
   $('cLabel').textContent='Next meal';
@@ -784,6 +788,10 @@ function starEntry(e){
  drawLog();showToast('Added '+n+' to '+w,false);
 }
 ['mErr','xErr'].forEach(id=>new MutationObserver(()=>{const t=$(id).textContent.trim();if(t)showToast(t,false)}).observe($(id),{childList:true,characterData:true,subtree:true}));
+$('cIn').addEventListener('click',e=>{const b=e.target.closest('[data-qa]');if(!b)return;const step=$('cIn').dataset.q||'eat',yes=b.dataset.qa==='yes';
+ if(step==='eat'){if(yes){location.hash='#meal';return}localStorage.setItem('mealclock.intro','ex')}
+ else{localStorage.setItem('mealclock.intro','done');if(yes){location.hash='#exercise'}}
+ drawHero()});
 $('tUndo').addEventListener('click',()=>{let msg='';if(undo){if(undo.added){const e=st.entries.find(x=>x.id===undo.added);msg='Undone: '+(e?entryName(e):'entry')+' removed from your log';dropEntry(undo.added)}else if(undo.mine){st[undo.mine].push({...undo.item,u:Date.now()});delete st.del[undo.item.id];saveLocal();fillLists();drawMine();drawLog();msg='Undone: '+undo.item.name+' is back in '+(undo.mine==='myActs'?'my activities':'my foods')}else if('reset' in undo){putProfile({...st.profile,resetAt:undo.reset});msg='Undone: clock restart cancelled'}else{putEntry(undo);msg='Undone: '+entryName(undo)+' restored'}undo=null}$('toast').hidden=true;if(msg)showToast(msg,false)});
 
 $('rBtn').addEventListener('click',()=>{if(!st.profile){showToast('Set up your profile first: the clock starts when you save it, in Profile and goal.',false);return}$('rAsk').hidden=false;$('rYes').focus()});
