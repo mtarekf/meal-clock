@@ -448,7 +448,7 @@ function drawHero(){
  if(due==null){
   $('cLabel').textContent=meals?'Next meal':'No meals logged yet';
   $('cTime').textContent='Now';
-  $('cIn').textContent=`${n0(bal)} kcal banked`;
+  const lead=full>0?act-pace:0;$('cIn').textContent=lead>=0.5?`You can eat up to ${n0(lead)} kcal`:`${n0(bal)} kcal banked`;
   $('fLeftL').textContent='kcal banked to eat now';$('fLeft').textContent=n0(bal);arc.style.strokeDashoffset=578.05;
  }else{
   const span=due-(lastMeal??now), f=span>0?Math.min(1,(due-now)/span):1;
