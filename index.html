@@ -448,7 +448,7 @@ function drawHero(){
  if(due==null){
   $('cLabel').textContent=meals?'Next meal':'No meals logged yet';
   $('cTime').textContent='Now';
-  const lead=full>0?act-pace:0;const last=full>0?earned(d0,d1)+sumK('ex')-sumK('meal'):0;$('cIn').innerHTML=(lead>=0.5?`Up to ${esc(n0(lead))} kcal<br>keeps today on plan`:`${esc(n0(bal))} kcal banked`)+(last>=0.5&&last-lead>=0.5?`<span class="last">Up to ${esc(n0(last))} kcal<br>if it's today's last meal</span>`:'');
+  const lead=full>0?act-pace:0;const last=full>0?earned(d0,d1)+sumK('ex')-sumK('meal'):0;$('cIn').innerHTML=(lead>=0.5?`Up to ${esc(n0(lead))} kcal<br>keeps today on plan`:`${esc(n0(bal))} kcal banked`)+(last>=0.5&&last-lead>=0.5?`<span class="last">Up to ${esc(n0(last))} kcal<br>if today's last meal</span>`:'');
   $('fLeftL').textContent='kcal banked to eat now';$('fLeft').textContent=n0(bal);arc.style.strokeDashoffset=578.05;
  }else{
   const span=due-(lastMeal??now), f=span>0?Math.min(1,(due-now)/span):1;
