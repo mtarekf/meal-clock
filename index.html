@@ -134,7 +134,7 @@ h3{font-size:20px;font-weight:700;margin-bottom:8px}
 .check{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;min-height:44px}
 .check input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--ink)}
 .mine li,.addrow{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
-.addrow{border:0}
+.addrow{border:0}.addrow[hidden],#naH[hidden]{display:none}.addBtn{margin-top:10px}#myFsel,#myAsel{width:100%;margin-top:4px}
 .mine li>input[data-f=name],.addrow>input:first-child{grid-column:1/-1}
 #myA li{grid-template-columns:minmax(0,1fr) auto}
 .mine li.hint{display:block;border:0}
@@ -266,12 +266,14 @@ label[hidden]{display:none}
  <div class="wrap">
   <div class="pagebar"><button type="button" class="menuBtn" aria-label="Menu" aria-controls="side" aria-expanded="false">☰</button><a class="back" href="#" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 10L4 15l5 5"/><path d="M4 15h10.5a5.5 5.5 0 0 0 0-11H11"/></svg></a></div>
   <h2>My foods and activities</h2>
-  <p class="hint">Yours show first in the food search and the activity list. Edit a value and it saves when you leave the box.</p>
+  <p class="hint">Yours show first in the food search and the activity list. Pick one to see or change it; a change saves when you leave the box.</p>
   <div class="forms" style="margin-top:12px">
    <div class="panel">
     <h3>My foods</h3>
+    <select id="myFsel" aria-label="Pick one of my foods"></select>
     <ul id="myF" class="mine"></ul>
-    <form id="nfF" class="addrow">
+    <button type="button" class="ghost small addBtn" id="nfBtn">+ Add food</button>
+    <form id="nfF" class="addrow" hidden>
      <input id="nfN" aria-label="Food name" placeholder="Name">
      <input id="nfP" aria-label="Portion" placeholder="Portion, e.g. 1 bowl">
      <input id="nfK" aria-label="Calories" type="number" min="0" inputmode="numeric" placeholder="kcal">
@@ -281,14 +283,16 @@ label[hidden]{display:none}
    </div>
    <div class="panel">
     <h3>My activities</h3>
+    <select id="myAsel" aria-label="Pick one of my activities"></select>
     <ul id="myA" class="mine"></ul>
-    <form id="naF" class="addrow">
+    <button type="button" class="ghost small addBtn" id="naBtn">+ Add activity</button>
+    <form id="naF" class="addrow" hidden>
      <input id="naN" aria-label="Activity name" placeholder="Name">
      <input id="naK" aria-label="Calories per hour above resting" type="number" min="0" inputmode="numeric" placeholder="kcal per hour">
      <input id="naM" aria-label="Or MET value" type="number" min="1" step="0.1" inputmode="decimal" placeholder="or MET">
      <button type="submit" class="small">Add</button>
     </form>
-    <p class="hint">Calories per hour above resting, at your current weight. Or give a MET value and it works it out from your weight. Either way the rate follows your weight when you update your profile.</p>
+    <p class="hint" id="naH" hidden>Calories per hour above resting, at your current weight. Or give a MET value and it works it out from your weight. Either way the rate follows your weight when you update your profile.</p>
     <p class="err" id="naE"></p>
    </div>
   </div>
@@ -750,11 +754,15 @@ $('xKeep').addEventListener('click',()=>{
 
 // ---------- managing my lists ----------
 function saveMine(k,item){item={...item,u:Date.now()};delete st.del[item.id];const L=st[k],i=L.findIndex(x=>x.id===item.id);if(i>=0)L[i]=item;else L.push(item);L.sort((a,b)=>a.name.localeCompare(b.name));saveLocal();fillLists();drawMine()}
+let selMine={myFoods:null,myActs:null};
+function pickOpts(k,box){const L=st[k];if(!L.some(x=>x.id===selMine[k]))selMine[k]=L[0]?.id||null;
+ $(box).innerHTML=L.length?L.map(x=>'<option value="'+esc(x.id)+'"'+(x.id===selMine[k]?' selected':'')+'>'+esc(x.name)+' · '+esc(n0(k==='myFoods'?x.kcal:myRate(x)))+(k==='myFoods'?' kcal':' kcal/h')+'</option>').join(''):'<option value="">None saved yet</option>';$(box).disabled=!L.length}
 function drawMine(){
- const f=st.myFoods,a=st.myActs;
+ pickOpts('myFoods','myFsel');pickOpts('myActs','myAsel');
+ const f=st.myFoods.filter(x=>x.id===selMine.myFoods),a=st.myActs.filter(x=>x.id===selMine.myActs);
  const comp=x=>x.items&&x.items.length?'<small class="comp">'+esc(x.items.map(c=>c.name+' '+n0(c.kcal)).join(' · '))+'</small>':'';
- $('myF').innerHTML=f.length?f.map(x=>'<li data-k="myFoods" data-id="'+esc(x.id)+'"><input aria-label="Name" data-f="name" value="'+esc(x.name)+'"><input aria-label="Portion" data-f="portion" value="'+esc(x.portion)+'"><input aria-label="Calories" data-f="kcal" type="number" min="0" value="'+esc(x.kcal)+'"><button type="button" class="small ghost ico" data-del aria-label="Delete" title="Delete"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg></button>'+comp(x)+'</li>').join(''):'<li class="hint">None yet.</li>';
- $('myA').innerHTML=a.length?a.map(x=>'<li data-k="myActs" data-id="'+esc(x.id)+'"><input aria-label="Name" data-f="name" value="'+esc(x.name)+'"><input aria-label="Calories per hour" data-f="kph" type="number" min="0" value="'+esc(Math.round(myRate(x)))+'"><button type="button" class="small ghost ico" data-del aria-label="Delete" title="Delete"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg></button>'+comp(x)+'</li>').join(''):'<li class="hint">None yet.</li>';
+ $('myF').innerHTML=f.length?f.map(x=>'<li data-k="myFoods" data-id="'+esc(x.id)+'"><input aria-label="Name" data-f="name" value="'+esc(x.name)+'"><input aria-label="Portion" data-f="portion" value="'+esc(x.portion)+'"><input aria-label="Calories" data-f="kcal" type="number" min="0" value="'+esc(x.kcal)+'"><button type="button" class="small ghost ico" data-del aria-label="Delete" title="Delete"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg></button>'+comp(x)+'</li>').join(''):'';
+ $('myA').innerHTML=a.length?a.map(x=>'<li data-k="myActs" data-id="'+esc(x.id)+'"><input aria-label="Name" data-f="name" value="'+esc(x.name)+'"><input aria-label="Calories per hour" data-f="kph" type="number" min="0" value="'+esc(Math.round(myRate(x)))+'"><button type="button" class="small ghost ico" data-del aria-label="Delete" title="Delete"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg></button>'+comp(x)+'</li>').join(''):'';
 }
 for(const id of ['myF','myA']){
  $(id).addEventListener('change',e=>{const i=e.target.closest('input[data-f]');if(!i)return;const li=i.closest('li'),L=st[li.dataset.k],x=L.find(y=>y.id===li.dataset.id);if(!x)return;
@@ -765,13 +773,18 @@ for(const id of ['myF','myA']){
  $(id).addEventListener('click',e=>{if(!e.target.closest('[data-del]'))return;const li=e.target.closest('li'),k=li.dataset.k,x=st[k].find(y=>y.id===li.dataset.id);if(!x)return;
   st[k]=st[k].filter(y=>y!==x);st.del[x.id]=Date.now();saveLocal();fillLists();drawMine();undo={mine:k,item:x};showToast('Deleted '+x.name,true)});
 }
+$('myFsel').addEventListener('change',e=>{selMine.myFoods=e.target.value;drawMine()});
+$('myAsel').addEventListener('change',e=>{selMine.myActs=e.target.value;drawMine()});
+for(const id of ['myF','myA'])$(id).addEventListener('change',()=>{pickOpts('myFoods','myFsel');pickOpts('myActs','myAsel')});
+$('nfBtn').addEventListener('click',()=>{const h=$('nfF').hidden;$('nfF').hidden=!h;$('nfBtn').textContent=h?'Cancel':'+ Add food';if(h)$('nfN').focus()});
+$('naBtn').addEventListener('click',()=>{const h=$('naF').hidden;$('naF').hidden=!h;$('naH').hidden=!h;$('naBtn').textContent=h?'Cancel':'+ Add activity';if(h)$('naN').focus()});
 $('nfF').addEventListener('submit',e=>{e.preventDefault();const n=$('nfN').value.trim(),k=+$('nfK').value;
  if(!n||!(k>=0)||$('nfK').value===''){$('nfE').textContent='Enter a name and calories.';return}$('nfE').textContent='';
- saveMine('myFoods',{id:newId(),name:n,portion:$('nfP').value.trim()||'1 serving',kcal:k});$('nfN').value='';$('nfP').value='';$('nfK').value='';$('nfN').focus()});
+ const nid=newId();selMine.myFoods=nid;saveMine('myFoods',{id:nid,name:n,portion:$('nfP').value.trim()||'1 serving',kcal:k});$('nfN').value='';$('nfP').value='';$('nfK').value='';$('nfF').hidden=true;$('nfBtn').textContent='+ Add food';showToast('Saved '+n+' in my foods',false)});
 $('naF').addEventListener('submit',e=>{e.preventDefault();const n=$('naN').value.trim(),k=+$('naK').value,m=+$('naM').value;
  const kg=st.profile?.kg, kph=k>0?k:m>1&&kg>0?Math.round((m-1)*kg):0;
  if(!n||!(kph>0)){$('naE').textContent=m>0&&!(kg>0)?'Save your profile first to use a MET value, or enter calories per hour.':'Enter a name and calories per hour (or a MET value).';return}$('naE').textContent='';
- saveMine('myActs',k>0?{id:newId(),name:n,kph,kg:kg>0?kg:undefined}:{id:newId(),name:n,kph,met:m,kg});$('naN').value='';$('naK').value='';$('naM').value='';$('naN').focus()});
+ const nid=newId();selMine.myActs=nid;saveMine('myActs',k>0?{id:nid,name:n,kph,kg:kg>0?kg:undefined}:{id:nid,name:n,kph,met:m,kg});$('naN').value='';$('naK').value='';$('naM').value='';$('naF').hidden=true;$('naH').hidden=true;$('naBtn').textContent='+ Add activity';showToast('Saved '+n+' in my activities',false)});
 
 // ---------- backup ----------
 $('bExp').addEventListener('click',()=>{
