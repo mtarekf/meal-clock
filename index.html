@@ -446,7 +446,7 @@ function drawHero(){
  $('mAhead').innerHTML=full>0?(act-pace>=0.5?'<span class="ok">'+esc(n0(act-pace))+' kcal ahead of plan today</span>':act-pace<=-0.5?'<span class="neg">'+esc(n0(pace-act))+' kcal behind plan today</span>':'On plan today'):'';
  $('mBar').setAttribute('aria-label',$('mLabel').textContent+'. The bar ends at the daily target; blue mark: live target.');
  if(due==null){
-  $('cLabel').textContent=meals?'Next meal':'No meals logged yet';
+  $('cLabel').textContent='Next meal';
   $('cTime').textContent='Now';
   const lead=full>0?act-pace:0;const last=full>0?earned(d0,d1)+sumK('ex')-sumK('meal'):0;$('cIn').innerHTML=(lead>=0.5?`Up to ${esc(n0(lead))} kcal<br>keeps today on plan`:`${esc(n0(bal))} kcal banked`)+(last>=0.5&&last-lead>=0.5?`<span class="last">(up to ${esc(n0(last))} kcal<br>if today's last meal)</span>`:'');
   $('fLeftL').textContent='kcal banked to eat now';$('fLeft').textContent=n0(bal);arc.style.strokeDashoffset=578.05;
