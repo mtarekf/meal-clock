@@ -231,7 +231,7 @@ label[hidden]{display:none}
    <p class="hint" id="aTot" hidden></p>
    <label>When (blank = now)<input id="xWhen" type="datetime-local"></label>
    <label>Description (optional)<input id="xDesc" placeholder="e.g. morning gym"></label>
-   <div class="carry" style="margin-top:0"><button id="xBtn" type="submit">Log exercise</button><button type="button" class="ghost" id="xKeep">Save session</button></div>
+   <div class="carry" style="margin-top:0"><button id="xBtn" type="submit">Log exercise</button><button type="button" class="ghost" id="xKeep">Save exercise</button></div>
    <p class="hint">Calculated as (MET − 1) × your weight × hours: only the calories burned on top of resting, since your resting burn is already in the clock. If you type your own number (say, from a watch), take off your resting burn for that time.</p>
    <p class="err" id="xErr"></p>
   </form>
@@ -735,11 +735,11 @@ $('aKeep').addEventListener('click',()=>{
  $('aSearch').value=name;$('aAdd').click();
  if(!$('xErr').textContent)showToast((ex?'Updated ':'Saved ')+name+' in my activities, '+n0(item.kph||0)+' kcal an hour'+($('aItems').children.length?', and added it to this session.':'.'),false);
 });
-// Save session: all the activities added become one of my activities, without logging; the form stays as it is
+// Save exercise: all the activities added become one of my activities, without logging; the form stays as it is
 $('xKeep').addEventListener('click',()=>{
  $('xErr').textContent='';
  if($('aSearch').value.trim()){$('aAdd').click();if($('xErr').textContent)return}
- if(!aPicked.length){$('xErr').textContent='Add at least one activity to save the session.';return}
+ if(!aPicked.length){$('xErr').textContent='Add at least one activity to save the exercise.';return}
  const own=$('xDesc').value.trim()||aPicked.map(p=>p.name).join(', ');
  const kcal=aPicked.reduce((a,p)=>a+p.kcal,0), mins=aPicked.reduce((a,p)=>a+(p.min||0),0);
  if(!(mins>0)){$('xErr').textContent='The activities need minutes so the rate per hour can be saved.';return}
