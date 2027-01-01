@@ -204,15 +204,13 @@ label[hidden]{display:none}
     <div class="fwrap"><label>Find a food<input id="fSearch" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="fDrop" placeholder="Tap to pick, or type: banana, rice…"></label><div id="fDrop" class="drop" role="listbox" hidden></div></div>
     <label>Portions<input id="fQty" type="number" inputmode="decimal" min="0" step="any" value="1"></label>
    </div>
-   <div><button type="button" class="ghost" id="fAdd">Add food</button></div>
+   <label>Calories per portion (blank = from the list)<input id="fKcal" type="number" inputmode="numeric" min="0" step="1"></label>
+   <div class="carry" style="margin-top:0"><button type="button" class="ghost" id="fAdd">Add food</button><button type="button" class="ghost" id="fKeep">Save food</button></div>
    <ul id="fItems" class="items"></ul>
-   <label><span id="mDescL">Description (optional)</span><input id="mDesc" placeholder="e.g. lunch at work"></label>
-   <div class="row">
-    <label>Calories (blank = sum of foods)<input id="mKcal" type="number" inputmode="numeric" min="0" step="1"></label>
-    <label>When (blank = now)<input id="mWhen" type="datetime-local"></label>
-   </div>
-   <label class="check"><input type="checkbox" id="mSave"> Save as my food (uses the description as its name)</label>
-   <div class="carry" style="margin-top:0"><button id="mBtn" type="submit">Log meal</button><button type="button" class="ghost" id="mKeep">Save food</button></div>
+   <p class="hint" id="fTot" hidden></p>
+   <label>When (blank = now)<input id="mWhen" type="datetime-local"></label>
+   <label>Description (optional)<input id="mDesc" placeholder="e.g. lunch at work"></label>
+   <div class="carry" style="margin-top:0"><button id="mBtn" type="submit">Log meal</button><button type="button" class="ghost" id="mKeep">Save meal</button></div>
    <p class="err" id="mErr"></p>
   </form>
  </div>
@@ -650,18 +648,20 @@ function drawItems(list,box,kcalBox){
   const base=p.food?p.food.n+' ('+p.food.p+')':p.act?p.act.n:p.name;
   const q=p.food?'<input class="q" type="number" min="0" step="any" inputmode="decimal" aria-label="Portions" data-q="'+i+'" value="'+esc(p.q)+'"><span class="u">portions</span>':p.act?'<input class="q" type="number" min="1" step="1" inputmode="numeric" aria-label="Minutes" data-q="'+i+'" value="'+esc(p.min)+'"><span class="u">min</span>':'';
   return '<li><span>'+esc(base)+'</span>'+q+'<b>'+esc(n0(p.kcal))+'</b><button type="button" class="small ghost" data-i="'+i+'">Remove</button></li>'}).join('');
- $(kcalBox).placeholder=list.length?n0(list.reduce((a,p)=>a+p.kcal,0)):'';
+ const tot=list.reduce((a,p)=>a+p.kcal,0);if(kcalBox==='fTot'){$('fTot').hidden=!list.length;$('fTot').textContent='Meal total: '+n0(tot)+' kcal'}else $(kcalBox).placeholder=list.length?n0(tot):'';
 }
 let picked=[], aPicked=[];
-const drawPicked=()=>drawItems(picked,'fItems','mKcal'), drawAPicked=()=>drawItems(aPicked,'aItems','xKcal');
+const drawPicked=()=>drawItems(picked,'fItems','fTot'), drawAPicked=()=>drawItems(aPicked,'aItems','xKcal');
 for(const [box,get,draw] of [['fItems',()=>picked,()=>drawPicked()],['aItems',()=>aPicked,()=>drawAPicked()]])
  $(box).addEventListener('change',e=>{const i=e.target.closest('input[data-q]');if(!i)return;const L=get(),p=L[+i.dataset.q];if(!p)return;const v=Math.max(0,+i.value||0);
-  L[+i.dataset.q]=p.food?foodItem(p.food.n,p.food.p,p.food.k,v):actItem(p.act.n,p.act.r,Math.round(v));draw()});
+  L[+i.dataset.q]=p.food?{...foodItem(p.food.n,p.food.p,p.food.k,v),typed:p.typed}:actItem(p.act.n,p.act.r,Math.round(v));draw()});
 $('fAdd').addEventListener('click',()=>{
- const f=findFood($('fSearch').value), q=+$('fQty').value||1;$('mErr').textContent='';
- if(!f){$('mErr').textContent='Not in the list. Type the calories below to log it as a new food (the name becomes the description).';return}
- if(f[4]&&f[4].length)picked.push(...f[4].map(c=>fromSaved(c,q)));else picked.push(foodItem(f[0],f[1],f[2],q));
- $('fSearch').value='';$('fQty').value='1';drawPicked();document.activeElement?.blur();
+ const fq=$('fSearch').value.trim(), f=findFood(fq), q=+$('fQty').value||1, k=$('fKcal').value;$('mErr').textContent='';
+ if(!fq){$('mErr').textContent='Pick a food from the list, or type a name and its calories per portion.';return}
+ if(k!=='')picked.push({...foodItem(f&&!(f[4]&&f[4].length)?f[0]:fq,f&&!(f[4]&&f[4].length)?f[1]:'1 serving',+k,q),typed:true});
+ else if(!f){$('mErr').textContent='"'+fq+'" isn\'t in the list. Type its calories per portion to add it.';$('fKcal').focus();return}
+ else if(f[4]&&f[4].length)picked.push(...f[4].map(c=>fromSaved(c,q)));else picked.push(foodItem(f[0],f[1],f[2],q));
+ $('fSearch').value='';$('fQty').value='1';$('fKcal').value='';drawPicked();document.activeElement?.blur();
 });
 $('aAdd').addEventListener('click',()=>{
  const a=findAct($('aSearch').value), min=+$('xMin').value||0;$('xErr').textContent='';
@@ -678,32 +678,34 @@ $('aItems').addEventListener('click',e=>{const b=e.target.closest('button[data-i
 // ---------- forms ----------
 $('mealF').addEventListener('submit',async ev=>{
  ev.preventDefault();$('mErr').textContent='';
- const fq=$('fSearch').value.trim();
- if(fq){if(findFood(fq))$('fAdd').click();else if($('mKcal').value){if(!$('mDesc').value.trim())$('mDesc').value=fq;$('fSearch').value=''}else{$('mErr').textContent='"'+fq+'" isn\'t in the list. Type its calories below to log it as a new food.';return}}
- const typed=$('mKcal').value, t=parseWhen($('mWhen').value);
- const sum=picked.reduce((a,p)=>a+p.kcal,0);
- if(!typed&&!picked.length){$('mErr').textContent='Add foods from the list or type the calories.';return}
- const kcal=typed?+typed:sum, items=keepItems(picked);
- const own=$('mDesc').value.trim(), keep=$('mSave').checked;
- if(keep&&!own){$('mErr').textContent='Give it a name in Description to save it as your food.';$('mDesc').focus();return}
- const desc=own||(picked.length?picked.map(p=>p.name.replace(/ \(.*\)$/,'')).join(', '):'Meal');
- const nid=newId();await putEntry({id:nid,kind:'meal',desc,kcal,items,est:!typed,t});
- if(keep){saveMine('myFoods',{id:newId(),name:own,portion:'1 serving',kcal:Math.round(kcal),items:picked.length?keepItems(picked):undefined});showToast('Meal logged: '+desc+', '+n0(kcal)+' kcal. Saved to my foods.',false)}
- else{undo={added:nid};showToast('Meal logged: '+desc+', '+n0(kcal)+' kcal',true)}
- picked=[];drawPicked();$('mDesc').value='';$('mKcal').value='';$('mWhen').value='';$('mSave').checked=false;descLabel();
+ if($('fSearch').value.trim()){$('fAdd').click();if($('mErr').textContent)return}
+ if(!picked.length){$('mErr').textContent='Add at least one food first.';return}
+ const t=parseWhen($('mWhen').value), kcal=picked.reduce((a,p)=>a+p.kcal,0), items=keepItems(picked);
+ const desc=$('mDesc').value.trim()||picked.map(p=>p.name.replace(/ \(.*\)$/,'')).join(', ');
+ const nid=newId();await putEntry({id:nid,kind:'meal',desc,kcal,items,est:!picked.some(p=>p.typed),t});
+ undo={added:nid};showToast('Meal logged: '+desc+', '+n0(kcal)+' kcal',true);
+ picked=[];drawPicked();$('mDesc').value='';$('mWhen').value='';
 });
-// Save food: keep what's in the meal form as one of my foods without logging it; the form stays as it is
+// Save food: the food in the Find a food row goes to my foods and into this meal
+$('fKeep').addEventListener('click',()=>{
+ $('mErr').textContent='';
+ const fq=$('fSearch').value.trim(), f=findFood(fq), k=$('fKcal').value;
+ if(!fq){$('mErr').textContent='Type a food name (and its calories per portion) to save it.';return}
+ if(k===''&&!f){$('mErr').textContent='"'+fq+'" isn\'t in the list. Type its calories per portion to save it.';$('fKcal').focus();return}
+ const name=f&&k===''?f[0]:fq, ex=st.myFoods.find(x=>x.name.toLowerCase()===name.toLowerCase());
+ const item=k!==''?{portion:f&&!(f[4]&&f[4].length)&&f[0].toLowerCase()===fq.toLowerCase()?f[1]:(ex?.portion||'1 serving'),kcal:+k,items:undefined}:{portion:f[1],kcal:Math.round(f[2]),items:f[4]&&f[4].length?f[4]:undefined};
+ saveMine('myFoods',{id:ex?ex.id:newId(),name,...item});
+ $('fSearch').value=name;$('fKcal').value='';$('fAdd').click();
+ if(!$('mErr').textContent)showToast((ex?'Updated ':'Saved ')+name+' in my foods, '+n0(item.kcal)+' kcal per portion, and added it to this meal.',false);
+});
+// Save meal: all the foods added to this meal become one of my foods, without logging; the form stays as it is
 $('mKeep').addEventListener('click',()=>{
  $('mErr').textContent='';
- const fq=$('fSearch').value.trim();
- if(fq){if(findFood(fq))$('fAdd').click();else if(!$('mKcal').value){$('mErr').textContent='"'+fq+'" isn\'t in the list. Type its calories below to save it as a food.';return}}
- const typed=$('mKcal').value, sum=picked.reduce((a,p)=>a+p.kcal,0);
- if(!typed&&!picked.length){$('mErr').textContent='Add foods from the list or type the calories.';return}
- // name: the description, else what was typed in Find a food, else the added foods' names
- const own=$('mDesc').value.trim()||fq||picked.map(p=>p.name.replace(/ \(.*\)$/,'')).join(', ');
- if(fq&&!findFood(fq))$('fSearch').value='';
- const kcal=typed?+typed:sum, ex=st.myFoods.find(x=>x.name.toLowerCase()===own.toLowerCase());
- saveMine('myFoods',{id:ex?ex.id:newId(),name:own,portion:ex?.portion||'1 serving',kcal:Math.round(kcal),items:picked.length?keepItems(picked):undefined});
+ if($('fSearch').value.trim()){$('fAdd').click();if($('mErr').textContent)return}
+ if(!picked.length){$('mErr').textContent='Add at least one food to save the meal.';return}
+ const own=$('mDesc').value.trim()||picked.map(p=>p.name.replace(/ \(.*\)$/,'')).join(', ');
+ const kcal=picked.reduce((a,p)=>a+p.kcal,0), ex=st.myFoods.find(x=>x.name.toLowerCase()===own.toLowerCase());
+ saveMine('myFoods',{id:ex?ex.id:newId(),name:own,portion:ex?.portion||'1 serving',kcal:Math.round(kcal),items:keepItems(picked)});
  showToast((ex?'Updated ':'Saved ')+own+' in my foods, '+n0(kcal)+' kcal. Not logged yet.',false);
 });
 $('exF').addEventListener('submit',async ev=>{
@@ -954,8 +956,8 @@ $('sDisc').addEventListener('click',()=>{sync={token:'',gist:'',last:0};saveSync
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow()});
 setInterval(()=>{if(!document.hidden)syncNow()},5*60e3);
 
-function descLabel(){$('mDescL').textContent=$('mSave').checked?'Description (needed as the food\'s name)':'Description (optional)';$('xDescL').textContent=$('xSave').checked?'Description (needed as the activity\'s name)':'Description (optional)'}
-$('mSave').addEventListener('change',descLabel);$('xSave').addEventListener('change',descLabel);descLabel();
+function descLabel(){$('xDescL').textContent=$('xSave').checked?'Description (needed as the activity\'s name)':'Description (optional)'}
+$('xSave').addEventListener('change',descLabel);descLabel();
 // pages: home (clock + links) or one section, chosen by the address's #part
 const PAGES=['meal','exercise','days','history','mine','profile','sync'];
 function route(){
