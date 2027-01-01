@@ -445,7 +445,11 @@ function drawHero(){
  $('mLabel').innerHTML=(act<0?'Today: <span class="neg">'+esc(n0(-act))+' kcal surplus</span>':'Today\'s deficit: <span class="k-act">'+esc(n0(act))+' kcal</span>')+' · '+kp+' · '+kf;
  $('mAhead').innerHTML=full>0?(act-pace>=0.5?'<span class="ok">'+esc(n0(act-pace))+' kcal ahead of plan today</span>':act-pace<=-0.5?'<span class="neg">'+esc(n0(pace-act))+' kcal behind plan today</span>':'On plan today'):'';
  $('mBar').setAttribute('aria-label',$('mLabel').textContent+'. The bar ends at the daily target; blue mark: live target.');
- if(due==null){
+ if(!st.entries.some(e=>e.kind==='meal')){
+  $('cLabel').textContent='No meals logged yet';$('cTime').textContent='–';
+  $('cIn').innerHTML='<a href="#meal" class="setup">Log what you\'ve eaten today</a>';
+  $('fLeftL').textContent='kcal banked to eat now';$('fLeft').textContent='–';arc.style.strokeDashoffset=578.05;
+ }else if(due==null){
   $('cLabel').textContent='Next meal';
   $('cTime').textContent='Now';
   const lead=full>0?act-pace:0;const last=full>0?earned(d0,d1)+sumK('ex')-sumK('meal'):0;$('cIn').innerHTML=(lead>=0.5?`Up to ${esc(n0(lead))} kcal<br>keeps today on plan`:`${esc(n0(bal))} kcal banked`)+(last>=0.5&&last-lead>=0.5?`<span class="last">(up to ${esc(n0(last))} kcal<br>if today's last meal)</span>`:'');
