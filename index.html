@@ -50,7 +50,7 @@ h2{font-size:clamp(24px,3vw,30px);font-weight:700;margin-bottom:12px}
 .clock{position:relative;max-width:360px;width:100%;justify-self:center}
 .clock svg{width:100%;height:auto;display:block}
 .clock .mid .setup{color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px}
-.clock .mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:18%}
+.clock .mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:18%}.clock .mid .last{display:block;margin-top:8px;font-size:.9em;opacity:.8}
 .big{font-family:Outfit,sans-serif;font-weight:800;font-size:clamp(40px,8vw,64px);line-height:1}
 .sub{font-size:16px;opacity:.85}
 .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px}
@@ -448,7 +448,7 @@ function drawHero(){
  if(due==null){
   $('cLabel').textContent=meals?'Next meal':'No meals logged yet';
   $('cTime').textContent='Now';
-  const lead=full>0?act-pace:0;$('cIn').innerHTML=lead>=0.5?`Up to ${esc(n0(lead))} kcal<br>keeps today on plan`:`${esc(n0(bal))} kcal banked`;
+  const lead=full>0?act-pace:0;const last=full>0?earned(d0,d1)+sumK('ex')-sumK('meal'):0;$('cIn').innerHTML=(lead>=0.5?`Up to ${esc(n0(lead))} kcal<br>keeps today on plan`:`${esc(n0(bal))} kcal banked`)+(last>=0.5&&last-lead>=0.5?`<span class="last">Up to ${esc(n0(last))} kcal<br>if it's today's last meal</span>`:'');
   $('fLeftL').textContent='kcal banked to eat now';$('fLeft').textContent=n0(bal);arc.style.strokeDashoffset=578.05;
  }else{
   const span=due-(lastMeal??now), f=span>0?Math.min(1,(due-now)/span):1;
