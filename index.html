@@ -489,7 +489,7 @@ function drawHero(){
  $('mFill').style.width=at(act);$('mFill').classList.toggle('done',full>0&&act>=pace-0.5);$('mFill').classList.toggle('behind',full>0&&act<pace-0.5);
  $('mPace').style.left=at(pace);$('mPace').hidden=!(full>0);$('mFull').hidden=true;
  const kp='<span class="k-pace">plan '+esc(n0(pace))+'</span>', kf='daily target '+esc(n0(full))+' kcal';
- $('mLabel').innerHTML=(act<0?'<span class="neg">Surplus '+esc(n0(-act))+'</span>':'Deficit <span class="k-act '+(full>0?(act>=pace-0.5?'ok':'neg'):'')+'">'+esc(n0(act))+'</span>')+' · '+kp+' · '+kf;
+ $('mLabel').innerHTML=('Deficit <span class="k-act '+(act<0||(full>0&&act<pace-0.5)?'neg':full>0?'ok':'')+'">'+(act<=-0.5?'−'+esc(n0(-act)):esc(n0(Math.max(0,act))))+'</span>')+' · '+kp+' · '+kf;
  $('mAhead').innerHTML=full>0?(act-pace>=0.5?'<span class="ok">'+esc(n0(act-pace))+' kcal ahead of plan today</span>':act-pace<=-0.5?'<span class="neg">'+esc(n0(pace-act))+' kcal behind plan today</span>':'On plan today'):'';
  drawPlot(d0,d1,now,inDay,full);
  $('mBar').setAttribute('aria-label',$('mLabel').textContent+'. The bar ends at the daily target; blue mark: plan.');
