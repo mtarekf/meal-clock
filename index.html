@@ -13,7 +13,7 @@
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#fff8ec,#160b05);--ink:light-dark(#1d1108,#fbeee4);--mute:light-dark(#6d5a4c,#c2ab9a);
---hero:light-dark(#fbc166,#3b1704);--heroInk:light-dark(#1d1108,#fff3ea);--ring:light-dark(#1d1108,#ff7a2a);--track:light-dark(#fde0b0,#5b2a0e);
+--hero:light-dark(#fbc166,#3b1704);--heroInk:light-dark(#1d1108,#fff3ea);--ring:light-dark(#1d1108,#ff7a2a);--you:light-dark(#1d1108,#ffffff);--track:light-dark(#fde0b0,#5b2a0e);
 --card:light-dark(#fdeccb,#24130a);--line:light-dark(#f2d9a8,#3d2414);--acc:light-dark(#0b5fd6,#7fb2ff);--warn:light-dark(#b3261e,#ff9a8f);--ex:light-dark(#0b5fd6,#7fb2ff);--goal:light-dark(#157a36,#6fd08c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -57,9 +57,9 @@ h2{font-size:clamp(24px,3vw,30px);font-weight:700;margin-bottom:12px}
 .fact b{display:block;font-family:Outfit,sans-serif;font-size:clamp(26px,3.4vw,36px);font-weight:700;line-height:1.1}
 .fact span{font-size:14px;opacity:.85}.fact .fnote{display:block;font-size:12px;opacity:.7;margin-top:2px}
 .meter{grid-column:1/-1}
-.bar{position:relative;height:14px;border-radius:7px;background:var(--track);overflow:hidden;display:flex;margin-top:6px}.bar .tk{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;border-radius:2px}.bar .tk.pace{background:var(--acc)}.bar .tk.full{background:var(--goal)}.meter .k-act{font-weight:700}.bar i.done{background:var(--goal)}#mAhead{display:block;margin-top:6px}.meter .k-pace{color:var(--acc);font-weight:700}.meter .ok{color:var(--goal);font-weight:700}.meter #mAhead .neg{font-weight:700}.meter .neg{color:var(--warn)}.fact b .of{font-size:.6em;font-weight:600;opacity:.75}
-.bar i{display:block;height:100%;background:var(--ring)}
-.plotw{position:relative;margin:4px 0 8px}.plotw[hidden]{display:none}#mPlot{display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y}#mPlot text{font:10px system-ui,sans-serif;fill:currentColor;opacity:.75}#mPlot .grid{stroke:currentColor;stroke-opacity:.15;stroke-width:1}#mPlot .zero{stroke:currentColor;stroke-opacity:.35;stroke-width:1}#mPlot .act{fill:none;stroke:var(--ring);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}#mPlot .plan{fill:none;stroke:var(--acc);stroke-width:2;stroke-dasharray:5 4;stroke-linecap:round}#mPlot .now{stroke:currentColor;stroke-opacity:.35;stroke-width:1;stroke-dasharray:2 3}#mPlot .dot{fill:var(--ring);stroke:var(--hero);stroke-width:2}#mPlot .pdot{fill:var(--acc);stroke:var(--hero);stroke-width:2}#mPlot .xh{stroke:currentColor;stroke-opacity:.5;stroke-width:1}#mPlot text.lbl{opacity:1;font-weight:700}#mPlot text.pl{fill:var(--acc)}#mPlot text.mt{font-weight:600;opacity:.7}.ptip{display:block;min-height:1.3em;font-size:13px;opacity:.85;text-align:center}
+.bar{position:relative;height:14px;border-radius:7px;background:var(--track);overflow:hidden;display:flex;margin-top:6px}.bar .tk{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;border-radius:2px}.bar .tk.pace{background:var(--acc)}.bar .tk.full{background:var(--goal)}.meter .k-act{font-weight:700}.bar i.done{background:var(--goal)}.bar i.behind{background:var(--warn)}#mAhead{display:block;margin-top:6px}.meter .k-pace{color:var(--acc);font-weight:700}.meter .ok{color:var(--goal);font-weight:700}.meter #mAhead .neg{font-weight:700}.meter .neg{color:var(--warn)}.fact b .of{font-size:.6em;font-weight:600;opacity:.75}
+.bar i{display:block;height:100%;background:var(--you)}
+.plotw{position:relative;margin:4px 0 8px}.plotw[hidden]{display:none}#mPlot{display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y}#mPlot text{font:10px system-ui,sans-serif;fill:currentColor;opacity:.75}#mPlot .grid{stroke:currentColor;stroke-opacity:.15;stroke-width:1}#mPlot .zero{stroke:currentColor;stroke-opacity:.35;stroke-width:1}#mPlot .act{fill:none;stroke:var(--you);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}#mPlot .plan{fill:none;stroke:var(--acc);stroke-width:2;stroke-dasharray:5 4;stroke-linecap:round}#mPlot .now{stroke:currentColor;stroke-opacity:.35;stroke-width:1;stroke-dasharray:2 3}#mPlot .dot{fill:var(--you);stroke:var(--hero);stroke-width:2}#mPlot .act.done{stroke:var(--goal)}#mPlot .act.behind{stroke:var(--warn)}#mPlot .dot.behind{fill:var(--warn)}#mPlot .dot.done{fill:var(--goal)}#mPlot .pdot{fill:var(--acc);stroke:var(--hero);stroke-width:2}#mPlot .xh{stroke:currentColor;stroke-opacity:.5;stroke-width:1}#mPlot text.lbl{opacity:1;font-weight:700}#mPlot text.pl{fill:var(--acc)}#mPlot text.mt{font-weight:600;opacity:.7}.ptip{display:block;min-height:1.3em;font-size:13px;opacity:.85;text-align:center}
 .msg{font-size:15px;margin-top:8px}
 form{display:grid;gap:12px}
 .forms{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;max-width:760px}
@@ -437,7 +437,7 @@ function drawPlot(d0,d1,now,inDay,full){
  [...ts].filter(t=>t>=d0&&t<=now).sort((a,b)=>a-b).forEach(add);
  const plan=[];for(let t=d0;t<=d1;t+=30*60e3)plan.push([t,P(t)]);plan.push([d1,P(d1)]);
  const vals=pts.map(p=>p[1]).concat(plan.map(p=>p[1]));
- let lo=Math.min(0,...vals), hi=Math.max(full,...vals);
+ let lo=Math.min(0,...vals), hi=Math.max(1000,full,...vals);
  const step=hi-lo>2000?1000:hi-lo>800?500:hi-lo>300?200:100;
  lo=Math.floor(lo/step)*step;hi=Math.ceil(hi/step)*step;if(hi===lo)hi=lo+step;
  const X=t=>x0+(t-d0)/(d1-d0)*(x1-x0), Y=v=>y1-(v-lo)/(hi-lo)*(y1-y0);
@@ -449,7 +449,9 @@ function drawPlot(d0,d1,now,inDay,full){
  g+='<text class="lbl mt" x="'+x1+'" y="'+(Y(0)-4).toFixed(1)+'" text-anchor="end">maintenance</text>';
  g+='<line class="now" x1="'+X(now).toFixed(1)+'" x2="'+X(now).toFixed(1)+'" y1="'+y0+'" y2="'+y1+'"/>';
  g+='<path class="plan" d="'+path(plan)+'"/><path class="act" d="'+path(pts)+'"/>';
- const an=A(now);g+='<circle class="dot" cx="'+X(now).toFixed(1)+'" cy="'+Y(an).toFixed(1)+'" r="4"/>';
+ const bp=path(plan)+'L'+X(d1).toFixed(1)+' '+(Hh+50)+'L'+X(d0).toFixed(1)+' '+(Hh+50)+'Z';g+='<clipPath id="blwP"><path d="'+bp+'"/></clipPath><path class="act behind" clip-path="url(#blwP)" d="'+path(pts)+'"/>';
+ const ap=path(plan)+'L'+X(d1).toFixed(1)+' -50L'+X(d0).toFixed(1)+' -50Z';g+='<clipPath id="abvP"><path d="'+ap+'"/></clipPath><path class="act done" clip-path="url(#abvP)" d="'+path(pts)+'"/>';
+ const an=A(now);g+='<circle class="dot'+(an<P(now)-0.5?' behind':' done')+'" cx="'+X(now).toFixed(1)+'" cy="'+Y(an).toFixed(1)+'" r="4"/>';
  g+='<text class="lbl pl" x="'+x1+'" y="'+(Y(P(d1))-6).toFixed(1)+'" text-anchor="end">plan</text>';
  const ly=Y(an)+3, py=Y(P(now))+3, ny=Math.abs(ly-py)<11?(an>=P(now)?py-11:py+11):ly;
  g+='<text class="lbl" x="'+(X(now)+7).toFixed(1)+'" y="'+ny.toFixed(1)+'">you</text>';
@@ -484,7 +486,7 @@ function drawHero(){
  const act=maintained(d0,now)+sumK('ex')-sumK('meal'), pace=maintained(d0,now)-earned(d0,now), full=maintained(d0,d1)-earned(d0,d1);
  const top=full>0?full:Math.max(act,1), at=x=>Math.max(0,Math.min(100,x/top*100))+'%';
  $('fEat').innerHTML=esc(n0(eat))+'<small class="of"> / '+esc(n0(earned(d0,d1)))+'*</small>';
- $('mFill').style.width=at(act);$('mFill').classList.toggle('done',full>0&&act>=full);
+ $('mFill').style.width=at(act);$('mFill').classList.toggle('done',full>0&&act>=pace-0.5);$('mFill').classList.toggle('behind',full>0&&act<pace-0.5);
  $('mPace').style.left=at(pace);$('mPace').hidden=!(full>0);$('mFull').hidden=true;
  const kp='<span class="k-pace">live target '+esc(n0(pace))+'</span>', kf='daily target '+esc(n0(full));
  $('mLabel').innerHTML=(act<0?'Today: <span class="neg">'+esc(n0(-act))+' kcal surplus</span>':'Today\'s deficit: <span class="k-act">'+esc(n0(act))+' kcal</span>')+' · '+kp+' · '+kf;
