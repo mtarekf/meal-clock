@@ -56,7 +56,7 @@ h2{font-size:clamp(24px,3vw,30px);font-weight:700;margin-bottom:12px}
 .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px}
 .fact b{display:block;font-family:Outfit,sans-serif;font-size:clamp(26px,3.4vw,36px);font-weight:700;line-height:1.1}
 .fact span{font-size:14px;opacity:.85}.fact .fnote{display:block;font-size:12px;opacity:.7;margin-top:2px}
-.meter{grid-column:1/-1}#mLabel{display:block;white-space:nowrap;font-size:clamp(10px,3.1vw,16px)}
+.meter{grid-column:1/-1}#mLabel{display:block}
 .bar{position:relative;height:14px;border-radius:7px;background:var(--track);overflow:hidden;display:flex;margin-top:6px}.bar .tk{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;border-radius:2px}.bar .tk.pace{background:var(--acc)}.bar .tk.full{background:var(--goal)}.meter .k-act{font-weight:700}.bar i.done{background:var(--goal)}.bar i.behind{background:var(--warn)}#mAhead{display:block;margin-top:6px}.meter .k-pace{color:var(--acc);font-weight:700}.meter .ok{color:var(--goal);font-weight:700}.meter #mAhead .neg{font-weight:700}.meter .neg{color:var(--warn)}.fact b .of{font-size:.6em;font-weight:600;opacity:.75}
 .bar i{display:block;height:100%;background:var(--you)}
 .plotw{position:relative;margin:4px 0 8px}.plotw[hidden]{display:none}#mPlot{display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y}#mPlot text{font:10px system-ui,sans-serif;fill:currentColor;opacity:.75}#mPlot .grid{stroke:currentColor;stroke-opacity:.15;stroke-width:1}#mPlot .zero{stroke:currentColor;stroke-opacity:.35;stroke-width:1}#mPlot .act{fill:none;stroke:var(--you);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}#mPlot .plan{fill:none;stroke:var(--acc);stroke-width:2;stroke-dasharray:5 4;stroke-linecap:round}#mPlot .now{stroke:currentColor;stroke-opacity:.35;stroke-width:1;stroke-dasharray:2 3}#mPlot .dot{fill:var(--you);stroke:var(--hero);stroke-width:2}#mPlot .act.done{stroke:var(--goal)}#mPlot .act.behind{stroke:var(--warn)}#mPlot .dot.behind{fill:var(--warn)}#mPlot .dot.done{fill:var(--goal)}#mPlot .pdot{fill:var(--acc);stroke:var(--hero);stroke-width:2}#mPlot .xh{stroke:currentColor;stroke-opacity:.5;stroke-width:1}#mPlot text.lbl{opacity:1;font-weight:700}#mPlot text.pl{fill:var(--acc)}#mPlot text.ya{fill:var(--goal)}#mPlot text.yb{fill:var(--warn)}#mPlot text.mt{font-weight:600;opacity:.7}.ptip{display:block;min-height:1.3em;font-size:13px;opacity:.85;text-align:center}
@@ -488,8 +488,8 @@ function drawHero(){
  $('fEat').innerHTML=esc(n0(eat))+'<small class="of"> / '+esc(n0(earned(d0,d1)))+'*</small>';
  $('mFill').style.width=at(act);$('mFill').classList.toggle('done',full>0&&act>=pace-0.5);$('mFill').classList.toggle('behind',full>0&&act<pace-0.5);
  $('mPace').style.left=at(pace);$('mPace').hidden=!(full>0);$('mFull').hidden=true;
- const kp='<span class="k-pace">plan '+esc(n0(pace))+'</span>', kf='daily target '+esc(n0(full));
- $('mLabel').innerHTML=(act<0?'Today: <span class="neg">'+esc(n0(-act))+' kcal surplus</span>':'Today\'s deficit: <span class="k-act '+(full>0?(act>=pace-0.5?'ok':'neg'):'')+'">'+esc(n0(act))+' kcal</span>')+' · '+kp+' · '+kf;
+ const kp='<span class="k-pace">plan '+esc(n0(pace))+'</span>', kf='daily target '+esc(n0(full))+' kcal';
+ $('mLabel').innerHTML=(act<0?'<span class="neg">Surplus '+esc(n0(-act))+'</span>':'Deficit <span class="k-act '+(full>0?(act>=pace-0.5?'ok':'neg'):'')+'">'+esc(n0(act))+'</span>')+' · '+kp+' · '+kf;
  $('mAhead').innerHTML=full>0?(act-pace>=0.5?'<span class="ok">'+esc(n0(act-pace))+' kcal ahead of plan today</span>':act-pace<=-0.5?'<span class="neg">'+esc(n0(pace-act))+' kcal behind plan today</span>':'On plan today'):'';
  drawPlot(d0,d1,now,inDay,full);
  $('mBar').setAttribute('aria-label',$('mLabel').textContent+'. The bar ends at the daily target; blue mark: plan.');
